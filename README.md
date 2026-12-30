@@ -8,7 +8,7 @@ Follow a current, open a bottle, light a lamp in the deep, and sail home in a sh
 
 [![Build](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5fd0b0?labelColor=1b1b3a)](LICENSE)
-[![Version 0.6.1](https://img.shields.io/badge/version-0.6.1-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
+[![Version 0.6.2](https://img.shields.io/badge/version-0.6.2-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
 ![Client and server](https://img.shields.io/badge/needed_on-client_%26_server-7c5a8c?labelColor=1b1b3a)
 
 ![Minecraft 26.x LTS](https://img.shields.io/badge/Minecraft-26.x_LTS-3f9a86?labelColor=1b1b3a)
@@ -206,6 +206,7 @@ If Gradle cannot find one of Forge's own files, try again some hours later: now 
 | `shared` | What is the same in every version: textures, language and part of the code |
 | `26.x`, `1.21.1`, `1.20.1` | One per Minecraft line. `common` is the mod, and `fabric`, `neoforge` and `forge` are a thin layer each |
 | `tools` | Scripts that draw the textures and the pictures on this page, write the data files, and publish releases |
+| `test` | A script that plays every version on every loader, and checks what happens |
 | `branding`, `curseforge` | The pictures, and the texts for the CurseForge page |
 
 Releases are made by hand: **Actions → Publish to CurseForge → Run workflow**. It needs the secret `CURSEFORGE_TOKEN` and the variable `CURSEFORGE_PROJECT_ID`, and starts as a dry run unless you say otherwise.

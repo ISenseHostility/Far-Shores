@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- **Fixed a crash on Forge for 1.21.1 and 1.20.1, and on NeoForge for 1.20.1:** opening the creative inventory closed the game.
+- The spawn eggs of the harbormaster and the lanternjaw work there now.
+
 ## 0.6.1
 
 - **The ship has a new look**, closer to Minecraft's own: fewer and larger surfaces with hard edges, thick timbers, painted pixel planks, sails that fold in facets, and a dark outline around every part.

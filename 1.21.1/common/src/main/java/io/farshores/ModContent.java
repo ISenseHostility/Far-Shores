@@ -61,7 +61,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
@@ -282,7 +281,7 @@ public final class ModContent {
 		FRESH_CARGO = item("fresh_cargo", p -> new CargoItem(p, CargoItem.Kind.FRESH), new Item.Properties().stacksTo(1));
 		SEALED_CARGO = item("sealed_cargo", p -> new CargoItem(p, CargoItem.Kind.SEALED), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 		HARBOR_CHART = item("harbor_chart", HarborChartItem::new, new Item.Properties().stacksTo(16));
-		HARBORMASTER_SPAWN_EGG = item("harbormaster_spawn_egg", p -> new SpawnEggItem(HARBORMASTER, 0xFFFFFF, 0xFFFFFF, p), new Item.Properties());
+		HARBORMASTER_SPAWN_EGG = item("harbormaster_spawn_egg", p -> Platform.HERE.spawnEgg(() -> HARBORMASTER, p), new Item.Properties());
 		COLD_LURE = item("cold_lure", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 		CONCH = item("conch", ConchItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 		STORM_GLASS = item("storm_glass", StormGlassItem::new, new Item.Properties().stacksTo(1));
@@ -290,7 +289,7 @@ public final class ModContent {
 		KEEL = item("keel", p -> new KeelItem(p, false), new Item.Properties().stacksTo(1));
 		BOTTLED_SHIP = item("ship_in_a_bottle", p -> new KeelItem(p, true), new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
 		BOSUNS_PIPE = item("bosuns_pipe", BosunsPipeItem::new, new Item.Properties().stacksTo(1));
-		LANTERNJAW_SPAWN_EGG = item("lanternjaw_spawn_egg", p -> new SpawnEggItem(LANTERNJAW, 0xFFFFFF, 0xFFFFFF, p), new Item.Properties());
+		LANTERNJAW_SPAWN_EGG = item("lanternjaw_spawn_egg", p -> Platform.HERE.spawnEgg(() -> LANTERNJAW, p), new Item.Properties());
 	}
 
 	/** Not registered: Forge only gets to armor materials after the items that are made of them. */

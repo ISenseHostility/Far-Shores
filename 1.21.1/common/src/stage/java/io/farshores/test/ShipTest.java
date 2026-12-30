@@ -497,8 +497,8 @@ final class ShipTest {
 		String got = this.onServer(level -> {
 			java.util.Map<String, Integer> all = new java.util.TreeMap<>();
 			for (Entity entity : level.getAllEntities()) {
-				// Not the kelp from where the pier went
-				if (entity instanceof net.minecraft.world.entity.item.ItemEntity item && !item.getItem().is(Items.KELP)) {
+				// Not the kelp from where the pier went, nor what falls down in some cave
+				if (entity instanceof net.minecraft.world.entity.item.ItemEntity item && !item.getItem().is(Items.KELP) && item.distanceTo(player(level)) < 16) {
 					all.merge(item.getItem().getItem().toString(), item.getItem().getCount(), Integer::sum);
 				}
 			}

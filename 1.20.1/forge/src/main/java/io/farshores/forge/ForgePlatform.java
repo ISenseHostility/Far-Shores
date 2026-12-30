@@ -3,16 +3,21 @@ package io.farshores.forge;
 import io.farshores.platform.Message;
 import io.farshores.platform.Platform;
 import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.network.PacketDistributor;
 
 public class ForgePlatform implements Platform {
@@ -38,6 +43,11 @@ public class ForgePlatform implements Platform {
 	@Override
 	public CreativeModeTab.Builder tab() {
 		return CreativeModeTab.builder();
+	}
+
+	@Override
+	public Item spawnEgg(Supplier<? extends EntityType<? extends Mob>> creature, Item.Properties properties) {
+		return new ForgeSpawnEggItem(creature, 0xFFFFFF, 0xFFFFFF, properties);
 	}
 
 	@Override

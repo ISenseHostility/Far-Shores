@@ -24,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.vehicle.ChestBoat;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
@@ -135,6 +136,8 @@ final class HarborTest {
 	private void speak() {
 		float[] look = this.game.getServer().computeOnServer(server -> {
 			var player = player(server.overworld());
+			// Villagers and cats like to stand at the counter as well.
+			server.overworld().getEntitiesOfClass(Mob.class, new AABB(player.blockPosition()).inflate(8), mob -> !(mob instanceof Harbormaster)).forEach(Mob::discard);
 			var master = server.overworld().getEntitiesOfClass(Harbormaster.class, new AABB(player.blockPosition()).inflate(8)).getFirst();
 			var to = master.getEyePosition().subtract(player.getEyePosition());
 			return new float[] {(float) Math.toDegrees(Math.atan2(-to.x, to.z)), (float) Math.toDegrees(-Math.atan2(to.y, to.horizontalDistance())), (float) to.length()};
@@ -438,7 +441,7 @@ final class HarborTest {
 		this.test.command("clear @p");
 		BlockPos berth = here.seen(0, 0, 3);
 		this.test.command(at("summon minecraft:chest_boat %d.5 %d %d.5 {Tags:[\"hold\"]}", berth.getX(), berth.getY(), berth.getZ()));
-		int pay = this.give(here, CargoItem.Kind.ORDINARY, 0, 2);
+		int pay = this.owed(this.give(here, CargoItem.Kind.ORDINARY, 0, 2));
 		this.game.getServer().runOnServer(server -> {
 			var bag = player(server.overworld()).getInventory();
 			ChestBoat boat = this.boat(server.overworld(), here);
@@ -465,7 +468,7 @@ final class HarborTest {
 	/** The same out of a ship's hold. */
 	private void shipload(HarborPiece here) {
 		this.test.command("clear @p");
-		int pay = this.give(here, CargoItem.Kind.ORDINARY, 0, 2);
+		int pay = this.owed(this.give(here, CargoItem.Kind.ORDINARY, 0, 2));
 		String moored = this.game.getServer().computeOnServer(server -> {
 			ServerLevel level = server.overworld();
 			double nearest = 99;
