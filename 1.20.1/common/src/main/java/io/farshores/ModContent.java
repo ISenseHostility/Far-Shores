@@ -322,9 +322,18 @@ public final class ModContent {
 	}
 
 	private static MobEffect effect(String name, int color) {
-		MobEffect effect = new MobEffect(MobEffectCategory.BENEFICIAL, color) { };
+		MobEffect effect = new PlainEffect(color);
 		registrar.put(Registries.MOB_EFFECT, name, effect);
 		return effect;
 	}
 
+	/**
+	 * An effect that does nothing by itself. It has a name because an anonymous class does not compile against the game's
+	 * own class files, which is what a build server uses: two parameters have the same name there.
+	 */
+	private static final class PlainEffect extends MobEffect {
+		private PlainEffect(int color) {
+			super(MobEffectCategory.BENEFICIAL, color);
+		}
+	}
 }
