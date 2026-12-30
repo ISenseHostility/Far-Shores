@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "farshores:block/moonbell_closed"
+    },
+    "open=true": {
+      "model": "farshores:block/moonbell_open"
+    }
+  }
+}

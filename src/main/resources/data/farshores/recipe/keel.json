@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "#minecraft:logs",
+    "I": "minecraft:iron_ingot",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "S S",
+    "ILI",
+    "LLL"
+  ],
+  "result": {
+    "id": "farshores:keel"
+  }
+}

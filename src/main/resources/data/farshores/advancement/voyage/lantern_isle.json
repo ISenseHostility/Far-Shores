@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:moonbell"
+    },
+    "title": {
+      "translate": "advancements.farshores.lantern_isle.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.lantern_isle.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

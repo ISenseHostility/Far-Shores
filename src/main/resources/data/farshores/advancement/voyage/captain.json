@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "advancements.farshores.captain.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.captain.description"
+    }
+  },
+  "parent": "farshores:voyage/cargo"
+}

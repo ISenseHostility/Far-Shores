@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:bosuns_pipe"
+    },
+    "title": {
+      "translate": "advancements.farshores.hands_off.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.hands_off.description"
+    }
+  },
+  "parent": "farshores:voyage/ship"
+}

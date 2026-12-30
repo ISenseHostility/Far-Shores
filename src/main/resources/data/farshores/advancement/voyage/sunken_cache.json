@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "farshores:chests/sunken_cache"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:chest"
+    },
+    "title": {
+      "translate": "advancements.farshores.sunken_cache.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.sunken_cache.description"
+    }
+  },
+  "parent": "farshores:voyage/diving_bell"
+}

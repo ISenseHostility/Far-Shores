@@ -1,0 +1,20 @@
+{
+	"required": true,
+	"package": "io.farshores.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AvatarRendererMixin",
+		"BoatRockMixin",
+		"EntityRendererMixin",
+		"FogRendererMixin",
+		"HumanoidModelMixin",
+		"LevelWeatherMixin",
+		"LocalPlayerMixin",
+		"StormFogMixin",
+		"WalkOnDeckMixin",
+		"WaterFogMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

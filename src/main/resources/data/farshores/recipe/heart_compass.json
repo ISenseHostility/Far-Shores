@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "minecraft:prismarine_shard",
+    "H": "minecraft:heart_of_the_sea",
+    "C": "minecraft:compass"
+  },
+  "pattern": [
+    " P ",
+    "PHP",
+    " C "
+  ],
+  "result": {
+    "id": "farshores:heart_compass"
+  }
+}

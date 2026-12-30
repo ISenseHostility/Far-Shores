@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross_emissive",
+  "textures": {
+    "cross": "farshores:block/moonbell_open",
+    "cross_emissive": "farshores:block/moonbell_glow"
+  }
+}

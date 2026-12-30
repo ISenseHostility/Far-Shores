@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.farshores.eye.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.eye.description"
+    }
+  },
+  "parent": "farshores:voyage/storm"
+}

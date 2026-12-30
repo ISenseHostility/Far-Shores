@@ -1,0 +1,22 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_tables": "farshores:chests/tenth_stone"
+      }
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:amethyst_block"
+    },
+    "title": {
+      "translate": "advancements.farshores.tenth_stone.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.tenth_stone.description"
+    }
+  },
+  "parent": "farshores:voyage/the_dark"
+}

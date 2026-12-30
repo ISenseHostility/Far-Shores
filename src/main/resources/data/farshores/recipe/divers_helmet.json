@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "farshores:sea_glass"
+  },
+  "pattern": [
+    "CCC",
+    "CGC",
+    "C C"
+  ],
+  "result": {
+    "id": "farshores:divers_helmet"
+  }
+}

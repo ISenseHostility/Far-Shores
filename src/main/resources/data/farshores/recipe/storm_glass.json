@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:glass_bottle",
+    "K": "minecraft:dried_kelp"
+  },
+  "pattern": [
+    " C ",
+    "KBK",
+    " C "
+  ],
+  "result": {
+    "id": "farshores:storm_glass"
+  }
+}
