@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:storm_glass"
+    },
+    "title": {
+      "translate": "advancements.farshores.storm.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.storm.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

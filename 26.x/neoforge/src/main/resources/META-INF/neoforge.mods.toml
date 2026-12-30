@@ -1,0 +1,32 @@
+license = "${license}"
+issueTrackerURL = "${homepage}/issues"
+
+[[mods]]
+modId = "farshores"
+version = "${version}"
+displayName = "${name}"
+authors = "${author}"
+displayURL = "${homepage}"
+iconFile = "farshores_icon.png"
+bannerFile = "farshores_banner.png"
+description = '''${description}'''
+
+[[mixins]]
+config = "farshores.mixins.json"
+
+[[mixins]]
+config = "farshores.client.mixins.json"
+
+[[dependencies.farshores]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.4.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.farshores]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1,26.5)"
+ordering = "NONE"
+side = "BOTH"

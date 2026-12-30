@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "farshores:block/driftwood_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "farshores:block/driftwood"
+    },
+    "axis=z": {
+      "model": "farshores:block/driftwood_horizontal",
+      "x": 90
+    }
+  }
+}

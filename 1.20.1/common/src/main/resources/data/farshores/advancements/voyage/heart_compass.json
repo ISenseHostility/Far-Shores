@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:heart_compass"
+    },
+    "title": {
+      "translate": "advancements.farshores.heart_compass.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.heart_compass.description"
+    }
+  },
+  "parent": "farshores:voyage/sunken_cache"
+}

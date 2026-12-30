@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "minecraft:oak_planks"
+    },
+    "title": {
+      "translate": "advancements.farshores.ship.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.ship.description"
+    }
+  },
+  "parent": "farshores:voyage/keel"
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:lighthouse_lamp"
+    },
+    "title": {
+      "translate": "advancements.farshores.harbor.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.harbor.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

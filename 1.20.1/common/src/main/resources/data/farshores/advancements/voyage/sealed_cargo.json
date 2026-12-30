@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:sealed_cargo"
+    },
+    "title": {
+      "translate": "advancements.farshores.sealed_cargo.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.sealed_cargo.description"
+    }
+  },
+  "parent": "farshores:voyage/cargo"
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:ship_in_a_bottle"
+    },
+    "title": {
+      "translate": "advancements.farshores.bottled_ship.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.bottled_ship.description"
+    }
+  },
+  "parent": "farshores:voyage/ship"
+}

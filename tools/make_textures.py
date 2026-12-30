@@ -2,7 +2,7 @@
 import math, os, random
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'assets', 'farshores', 'textures')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'shared', 'src', 'main', 'resources', 'assets', 'farshores', 'textures')
 
 
 def rgb(h, a=255):
@@ -1005,14 +1005,6 @@ def main():
     for i in range(4):
         save(storm_glass(i), f'item/storm_glass_{i}')
         save(gull(i), f'particle/gull_{i}')
-    # The icon: a bottle afloat, on a sea-coloured tile.
-    icon = new(16, 16, rgb('2c5a86'))
-    for x in range(16):
-        for y in range(16):
-            if y > 10:
-                icon.putpixel((x, y), rgb('3f78a8' if (x + y * 3) % 7 < 2 else '1f4468'))
-    icon.alpha_composite(message_bottle())
-    icon.resize((128, 128), Image.NEAREST).save(os.path.join(OUT, '..', 'icon.png'))
 
 
 main()

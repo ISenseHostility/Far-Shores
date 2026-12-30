@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"minVersion": "0.8.5",
+	"package": "io.farshores.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"AbstractBoatMixin",
+		"BreathMixin",
+		"EntityMixin",
+		"LevelMixin",
+		"LootPoolAccess",
+		"PlayerMixin",
+		"PlayerMovesMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:sea_glass"
+    },
+    "title": {
+      "translate": "advancements.farshores.choir_stones.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.choir_stones.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

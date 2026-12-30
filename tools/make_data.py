@@ -1,11 +1,14 @@
 """Writes the Far Shores models, recipes, loot, world generation, goals and text.
 
 Run from anywhere: python3 tools/make_data.py path/to/minecraft-client.jar
-The jar is only read for the shape of a few standard files (stairs, slabs, the compass dial).
+The jar is only read for the shape of a few standard files (stairs, slabs, the compass dial). It has to be the
+newest version's. Afterwards, tools/older_data.py turns what this writes into what the older versions read.
 """
 import json, os, sys, zipfile
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'main', 'resources')
+HOME = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ROOT = os.path.join(HOME, '26.x', 'common', 'src', 'main', 'resources')
+SHARED = os.path.join(HOME, 'shared', 'src', 'main', 'resources')
 JAR = zipfile.ZipFile(sys.argv[1])
 M = 'farshores'
 
@@ -15,7 +18,8 @@ def vanilla(path):
 
 
 def write(path, data):
-    path = os.path.join(ROOT, path + '.json')
+    # Text and particles are the same in every version.
+    path = os.path.join(SHARED if path.startswith((f'assets/{M}/lang', f'assets/{M}/particles')) else ROOT, path + '.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(data if not isinstance(data, str) else json.loads(data), f, indent=2, ensure_ascii=False)
@@ -340,7 +344,9 @@ lang.update({
     f'storm.{M}.eye': 'The Eye', f'storm.{M}.wave': 'A great wave from the %s. Turn your bow to it, or run before it', f'storm.{M}.broadside': 'It took you broadside',
     f'harbor.{M}.weather': '"There is weather to the %1$s, some %2$s blocks off. Mind it, or go and see."', f'harbor.{M}.weather.here': '"There is weather on us, from the %1$s. The light will hold it off. Stay in, unless you like that sort of thing."',
     f'commands.{M}.storm.called': 'A storm rises ahead of you, about %s blocks off', f'commands.{M}.storm.where': 'A storm %1$s blocks to the %2$s, its eye at %3$s, %4$s, about %5$s min left in it', f'commands.{M}.storm.none': 'There is no storm anywhere near here',
-    f'commands.{M}.storm.cleared': 'Storms stilled: %s', f'gamerule.{M}.storms': 'Storms at sea'})
+    f'commands.{M}.storm.cleared': 'Storms stilled: %s', f'gamerule.{M}.storms': 'Storms at sea',
+    # How the older versions ask for it.
+    f'gamerule.{M}:storms': 'Storms at sea'})
 lang.update({
     f'entity.{M}.ship': 'Sloop', f'item.{M}.keel': 'Keel', f'item.{M}.keel.no_room': 'She needs open water here, twelve blocks of it', f'item.{M}.ship_in_a_bottle': 'Ship in a Bottle', f'item.{M}.ship_in_a_bottle.named': '%s in a Bottle',
     f'item.{M}.bosuns_pipe': "Bosun's Pipe", f'item.{M}.bosuns_pipe.none': 'Nothing answers. You have no ship on this sea', f'item.{M}.bosuns_pipe.there': '%1$s  %2$s, %3$s blocks', f'item.{M}.bosuns_pipe.aboard': 'You are standing on her',

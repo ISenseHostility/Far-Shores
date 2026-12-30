@@ -1,0 +1,6 @@
+{
+  "type": "farshores:harbor",
+  "biomes": "#farshores:has_island/harbor",
+  "step": "top_layer_modification",
+  "spawn_overrides": {}
+}

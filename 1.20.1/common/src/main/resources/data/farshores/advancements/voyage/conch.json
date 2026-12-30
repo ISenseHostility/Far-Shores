@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:conch"
+    },
+    "title": {
+      "translate": "advancements.farshores.conch.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.conch.description"
+    }
+  },
+  "parent": "farshores:voyage/tenth_stone"
+}

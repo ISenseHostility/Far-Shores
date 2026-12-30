@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "advancements.farshores.bow_on.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.bow_on.description"
+    }
+  },
+  "parent": "farshores:voyage/storm"
+}

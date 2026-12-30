@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:cold_lure"
+    },
+    "title": {
+      "translate": "advancements.farshores.lanternjaw.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.lanternjaw.description"
+    }
+  },
+  "parent": "farshores:voyage/the_dark"
+}

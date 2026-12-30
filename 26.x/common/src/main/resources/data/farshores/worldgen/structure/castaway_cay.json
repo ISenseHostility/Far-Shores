@@ -1,0 +1,7 @@
+{
+  "type": "farshores:island",
+  "kind": "castaway_cay",
+  "biomes": "#farshores:has_island/castaway_cay",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

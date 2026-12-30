@@ -1,0 +1,47 @@
+package io.farshores.forge;
+
+import io.farshores.platform.Message;
+import io.farshores.platform.Platform;
+import java.util.function.BiFunction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.network.PacketDistributor;
+
+public class ForgePlatform implements Platform {
+	@Override
+	public boolean send(ServerPlayer player, Message message) {
+		if (!Messages.CHANNEL.isRemotePresent(player.connection.connection)) {
+			return false;
+		}
+		Messages.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+		return true;
+	}
+
+	@Override
+	public Iterable<ServerPlayer> watching(Entity entity) {
+		return ((ServerLevel) entity.level()).getChunkSource().chunkMap.getPlayers(entity.chunkPosition(), false);
+	}
+
+	@Override
+	public <T extends BlockEntity> BlockEntityType<T> blockEntity(BiFunction<BlockPos, BlockState, T> factory, Block block) {
+		return BlockEntityType.Builder.of(factory::apply, block).build(null);
+	}
+
+	@Override
+	public CreativeModeTab.Builder tab() {
+		return CreativeModeTab.builder();
+	}
+
+	@Override
+	public GameRules.Key<GameRules.BooleanValue> gameRule(String name, boolean usually) {
+		return GameRules.register(name, GameRules.Category.UPDATES, GameRules.BooleanValue.create(usually));
+	}
+}

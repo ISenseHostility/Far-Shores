@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:divers_helmet"
+    },
+    "title": {
+      "translate": "advancements.farshores.the_dark.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.the_dark.description"
+    }
+  },
+  "parent": "farshores:voyage/sunken_cache"
+}

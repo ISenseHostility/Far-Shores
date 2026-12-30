@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "farshores:block/driftwood_planks",
+    "side": "farshores:block/driftwood_planks",
+    "top": "farshores:block/driftwood_planks"
+  }
+}

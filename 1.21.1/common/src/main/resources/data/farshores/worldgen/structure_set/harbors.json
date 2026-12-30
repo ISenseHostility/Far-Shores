@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 28,
+    "separation": 14,
+    "salt": 902716553,
+    "exclusion_zone": {
+      "other_set": "farshores:islands",
+      "chunk_count": 6
+    }
+  },
+  "structures": [
+    {
+      "structure": "farshores:harbor",
+      "weight": 1
+    }
+  ]
+}

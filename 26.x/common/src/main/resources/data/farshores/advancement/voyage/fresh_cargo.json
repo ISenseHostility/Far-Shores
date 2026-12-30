@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:fresh_cargo"
+    },
+    "title": {
+      "translate": "advancements.farshores.fresh_cargo.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.fresh_cargo.description"
+    }
+  },
+  "parent": "farshores:voyage/cargo"
+}

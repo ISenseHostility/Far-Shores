@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "farshores:driftwood"
+    }
+  ],
+  "result": {
+    "item": "farshores:driftwood_planks",
+    "count": 4
+  }
+}

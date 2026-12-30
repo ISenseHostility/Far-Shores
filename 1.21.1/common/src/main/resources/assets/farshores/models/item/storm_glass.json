@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "farshores:item/storm_glass_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "farshores:item/storm_glass_1"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "farshores:item/storm_glass_2"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "farshores:item/storm_glass_3"
+    }
+  ]
+}

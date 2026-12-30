@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "float=false": {
+      "model": "farshores:block/bell_rope"
+    },
+    "float=true": {
+      "model": "farshores:block/bell_float"
+    }
+  }
+}

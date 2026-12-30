@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:keel"
+    },
+    "title": {
+      "translate": "advancements.farshores.keel.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.keel.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

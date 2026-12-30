@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:cargo"
+    },
+    "title": {
+      "translate": "advancements.farshores.cargo.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.cargo.description"
+    }
+  },
+  "parent": "farshores:voyage/harbor"
+}

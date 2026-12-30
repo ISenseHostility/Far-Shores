@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:diving_bell"
+    },
+    "title": {
+      "translate": "advancements.farshores.diving_bell.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.diving_bell.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

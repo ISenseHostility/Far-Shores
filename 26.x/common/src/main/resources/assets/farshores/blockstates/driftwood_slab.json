@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "farshores:block/driftwood_slab"
+    },
+    "type=double": {
+      "model": "farshores:block/driftwood_planks"
+    },
+    "type=top": {
+      "model": "farshores:block/driftwood_slab_top"
+    }
+  }
+}

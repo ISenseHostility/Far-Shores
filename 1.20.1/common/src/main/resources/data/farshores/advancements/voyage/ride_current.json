@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "advancements.farshores.ride_current.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.ride_current.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "farshores:block/driftwood_top",
+    "side": "farshores:block/driftwood"
+  }
+}

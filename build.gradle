@@ -1,62 +1,6 @@
-plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
-}
-
-loom {
-	splitEnvironmentSourceSets()
-
-	mods {
-		"farshores" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
-		}
-	}
-}
-
-// In-game tests live in src/gametest and are not part of the jar.
-fabricApi {
-	configureTests {
-		createSourceSet = true
-		modId = "farshores-test"
-		enableGameTests = true
-		enableClientGameTests = true
-	}
-}
-
-// ./gradlew runClientGameTest -Ppart=sail and -Ppart=look can run side by side.
-if (project.hasProperty("part")) {
-	loom.runs.named("clientGameTest") {
-		vmArg "-Dfarshores.part=${project.part}"
-		runDir "build/run/clientGameTest-${project.part}"
-		// Two of them on a server of your own: -Ppart=skipper and -Ppart=mate, with a folder both can write to.
-		if (project.hasProperty("shared")) {
-			vmArg "-Dfarshores.shared=${project.shared}"
-			vmArg "-Dfarshores.address=${project.address}"
-			programArgs "--username", project.part == "skipper" ? "Skipper" : "Mate"
-		}
-	}
-}
-
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-}
-
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
-}
-
-tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+// The finished jars of every target that was built, side by side in build/release.
+tasks.register('release') {
+	description = 'Builds the mod for every chosen version and loader, and puts the jars in build/release.'
+	group = 'build'
+	dependsOn subprojects.findAll { it.buildFile.exists() }.collect { "$it.path:collectJar" }
 }

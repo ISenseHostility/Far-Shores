@@ -1,98 +1,217 @@
-# Far Shores
+<!-- The pictures are drawn by tools/make_branding.py. -->
+<div align="center">
 
-A calm, slightly mysterious ocean mod for Minecraft 26.4.1 (Fabric). Reasons to go to sea, and easier ways to get around it.
+<img src="branding/banner.gif" width="100%" alt="Far Shores. A lighthouse and a harbor at dusk, a small ship under sail, a storm on the horizon, and a whale passing beneath.">
 
-## Install
+**A calm, slightly mysterious ocean for Minecraft.**<br>
+Follow a current, open a bottle, light a lamp in the deep, and sail home in a ship you built yourself.
 
-Needs Fabric Loader 0.20.1 or newer and Fabric API. Put `far-shores-0.5.0.jar` in your `mods` folder. In multiplayer it goes on the server and on every client. Works in existing worlds: islands, trenches and harbors appear in ocean nobody has visited yet, and storms come and go over any deep ocean, explored or not.
+[![Build](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5fd0b0?labelColor=1b1b3a)](LICENSE)
+[![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
+![Client and server](https://img.shields.io/badge/needed_on-client_%26_server-7c5a8c?labelColor=1b1b3a)
 
-## What is in it
+![Minecraft 26.x LTS](https://img.shields.io/badge/Minecraft-26.x_LTS-3f9a86?labelColor=1b1b3a)
+![Minecraft 1.21.1 LTS](https://img.shields.io/badge/Minecraft-1.21.1_LTS-3f9a86?labelColor=1b1b3a)
+![Minecraft 1.20.1 LTS](https://img.shields.io/badge/Minecraft-1.20.1_LTS-3f9a86?labelColor=1b1b3a)
+![Fabric](https://img.shields.io/badge/loader-Fabric-d9c9a3?labelColor=1b1b3a)
+![NeoForge](https://img.shields.io/badge/loader-NeoForge-d9753b?labelColor=1b1b3a)
+![Forge](https://img.shields.io/badge/loader-Forge-6f87a8?labelColor=1b1b3a)
 
-- **Currents.** Pale streaks on the ocean surface. A boat in one goes about twice as fast, and drifts along at normal boat speed with nobody paddling. Almost every lane has one running the other way close by.
-- **Messages in bottles.** Drift past while you sail in open ocean (the first after a minute or so), or turn up when fishing. Use one to get a chart to an island you have not been to.
-- **Three kinds of island.** Look for circling gulls by day, smoke, or a lamp above the trees.
-  - Castaway cay: a camp whose fire is still burning, and driftwood.
-  - Lantern isle: moonbells, flowers that open and glow at night.
-  - Choir stones: a ring of stones that hum, around a sea glass pool.
-- **Logbooks.** One on each island, with the rough distance and direction to a cache on the sea floor. Look for its light. Every cache holds another bottle, so there is always somewhere further to go.
-- **Diving bell.** Use it on water, from a boat or the shore. It sinks on a rope and refills your air while you are under it. Use the rope or bell with an empty hand to haul it back up.
+<!--
+  Once the project is on CurseForge, put its number in place of PROJECT_ID and its address in place of SLUG,
+  and move these two lines out of this comment:
+[![Downloads](https://img.shields.io/curseforge/dt/PROJECT_ID?label=downloads&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/SLUG)
+[![CurseForge](https://img.shields.io/curseforge/v/PROJECT_ID?label=CurseForge&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/SLUG/files)
+-->
+
+[What is out there](#features) · [Versions](#versions) · [Install](#install) · [First voyage](#voyage) · [Recipes](#recipes) · [Commands](#commands) · [Questions](#questions) · [Building](#building)
+
+</div>
+
+Oceans are huge, and there is little reason to stay on them. Far Shores gives you reasons, and easier ways to get around. It puts nothing near the surface that hunts you, nothing hurries you, and there is always somewhere further to go.
+
+<h2 align="center" id="features"><img src="branding/headings/features.gif" alt="What awaits you"></h2>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="branding/shots/ship-sail.jpg" alt="A sloop under full sail"><br><b>A ship of your own</b>, with a deck you can walk on while she sails</td>
+<td align="center" width="50%"><img src="branding/shots/harbor.jpg" alt="A harbor on stilts at sunset"><br><b>Harbors on stilts</b>, with cargo to carry between them</td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="branding/shots/storm.jpg" alt="A storm cloud over the sea"><br><b>Storms with a place on the map</b>, to sail around or into</td>
+<td align="center" width="50%"><img src="branding/shots/tenth-stone.jpg" alt="A diver with a copper helmet at the bottom of a trench"><br><b>Deep trenches</b>, and a light down there that is not a lamp</td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="branding/shots/lantern-isle.jpg" alt="Lantern isle at night"><br><b>Remote islands</b>, each with a logbook to follow</td>
+<td align="center" width="50%"><img src="branding/shots/hushwhale.jpg" alt="A pale whale beside the ship"><br><b>The hushwhale</b>, for those who wait in the eye of a storm</td>
+</tr>
+</table>
+
+<h3 align="center"><img src="branding/headings/open-sea.gif" alt="The open sea"></h3>
+
+<img src="branding/shots/island.jpg" alt="A small island with a camp" width="49%"> <img src="branding/shots/current.jpg" alt="Pale streaks of a current on the water" width="49%">
+
+- **Currents.** Pale streaks on the surface. A boat in one goes about twice as fast, and drifts along even with nobody paddling. Almost every lane has one running the other way close by.
+- **Messages in bottles.** They drift past while you sail, or turn up when fishing. Each holds a chart to an island you have not been to.
+- **Three kinds of island.** Castaway cay, where the campfire is still burning. Lantern isle, where moonbells open at night. The choir stones, which hum. Look for circling gulls, smoke, or a lamp above the trees.
+- **Logbooks.** One on every island, with the way to a cache on the sea floor. Every cache holds another bottle.
+- **Diving bell.** Lower it from a boat or the shore. It refills your air while you are under it.
 - **Heart of the Sea Compass.** Points to the nearest island you have not set foot on.
 
-## Harbors
+<h3 align="center"><img src="branding/headings/harbors.gif" alt="Harbors"></h3>
 
-Hamlets on stilts, out in shallow water: a pier, a few houses with green copper roofs, villagers, cats and a lighthouse.
+<img src="branding/shots/harbor-pier.jpg" alt="On the pier of a harbor" width="49%"> <img src="branding/shots/harbor-night.jpg" alt="A harbor at night, with the beam of its lighthouse" width="49%">
 
-- **Finding one.** Gulls circle over them by day. After dark, and in rain, the lighthouse beam sweeps the sea. If you have not found one yet, your second message in a bottle leads to the nearest.
-- **The harbormaster.** Stands behind the counter in the house by the pier with the open front. Sells crates addressed to other harbors for a small deposit, and pays when you bring one that is for them. New crates every day.
-- **Three kinds of crate.** Ordinary ones pay for the distance. Fresh goods pay more, in full only if you are quick, and never less than half. Sealed ones also get you a present.
-- **Finding the way.** Hold a crate and an arrow shows which way to turn, with the distance. Fresh goods show the time left.
-- **Delivering.** Talk to the harbormaster. Crates in your bags count, and so do those in the chest boat or the ship you came in, if it is moored close by.
-- **Getting known.** Pay goes up by a tenth after 5 deliveries, a fifth after 15 and about a third after 40.
-- **Harbor chart.** Two emeralds. Shows the four nearest harbors.
-- **Lighthouse lamp.** Can be crafted, so you can light your own coast.
+- **Hamlets out in the shallows.** A pier, houses with green copper roofs, villagers, cats, and a lighthouse whose beam sweeps the sea after dark.
+- **Cargo runs.** The harbormaster sells crates addressed to other harbors for a small deposit, and pays when you bring one that is for them. Hold a crate and an arrow shows the way.
+- **Three kinds of crate.** Ordinary ones pay for the distance, fresh goods pay more if you are quick, and sealed ones also get you a present.
+- **Getting known.** Pay goes up after 5, 15 and 40 deliveries.
+- **Your own lighthouse.** The lamp can be crafted.
 
-## A ship of your own
+<h3 align="center"><img src="branding/headings/ship.gif" alt="A ship of your own"></h3>
 
-A sloop, eleven blocks long, with a deck you can walk about on while she sails.
+<img src="branding/shots/ship.jpg" alt="The sloop in the evening" width="49%"> <img src="branding/shots/great-wave.jpg" alt="The sloop climbing a great wave" width="49%">
 
-- **Building her.** Use a keel on open water, from a pier, a boat or the shore. Then use things on her where she floats: 48 planks, 6 logs for the mast, 16 wool for the sail. She takes the colour of the first of each. Hit her a few times before she is finished and you get it all back.
-- **Fitting her out.** A barrel makes a hold under the hatch, as big as a large chest. A lantern goes on her stern. A name tag names her, and the name is painted across her stern. Any dye changes her sail.
-- **Sailing her.** Step aboard by using her side, then use the wheel. Forward for more sail, back for less, left and right to steer. With the sail down, holding back moves her slowly astern.
-- **The wind.** The pennant at the masthead shows it. She is fastest with the wind across her or behind her, a bit faster than a rowed boat, and slow straight into it. It is steady, and comes round over many minutes.
-- **Letting go.** Sneak to leave the wheel. She holds her course, and you can walk, jump, fish or open the hold on the way. So can anyone else aboard, and animals come along too. If there is land ahead and nobody at the wheel, she drops her sail and stops.
-- **Falling overboard.** She takes in her sail and waits. Use her side to climb back.
-- **Bosun's pipe.** Points to your ship and says how far. Her bell answers if she is close.
-- **Ship in a bottle.** Sneak and use an empty glass bottle on her, with her hold empty and nobody else aboard. Let her out again on open water anywhere. Only whoever built her can bottle or name her.
+- **Build her on the water.** Lay a keel, then add 48 planks, 6 logs and 16 wool where she floats. She takes the colour of the wood and wool you use.
+- **Make her yours.** A barrel gives her a hold as big as a large chest, a lantern goes on her stern, a name tag paints her name across it, and any dye changes her sail.
+- **Sail by the wind.** The pennant at the masthead shows it. She is fastest with the wind across her or behind her.
+- **Walk about.** Leave the wheel and she holds her course. You, your friends and your animals can move around on deck while she sails.
+- **Never lose her.** The bosun's pipe points to her. Bottle her with her hold empty, and let her out again on any open water.
 
-## The deep ocean
+<h3 align="center"><img src="branding/headings/deep.gif" alt="The deep"></h3>
 
-Near the surface nothing hunts you. Trenches are different: rifts about 100 blocks deep, in the deep ocean.
+<img src="branding/shots/diving-bell.jpg" alt="A diving bell under water" width="49%"> <img src="branding/shots/lanternjaw.jpg" alt="A light in the dark, and the lanternjaw behind it" width="49%">
 
-- **Finding one.** Look for a thin column of steam standing on open water, or open a black bottle. About half of the sunken caches hold one.
-- **The dark.** Water loses its colour as you go down. From 72 blocks below the surface, which is also as far as a diving bell's rope reaches, pressure uses up your breath three times as fast.
-- **Diver's helmet.** Stops the pressure and makes each breath last about three times as long.
-- **Lanternjaw.** Hangs in the dark behind a light that looks like a sunken lamp. If you come close the light goes out, and about a second later it strikes at where you are. Move aside. Lamps do not sway.
-- **Safe places.** Lanternjaws keep away from diving bells and cold lanterns. Two old bells still hang in every trench, full of air.
-- **Cold lantern.** Made from a lanternjaw's lure. Burns under water.
-- **The way up.** The two vents under the steam carry you to the surface in a few seconds.
-- **The Tenth Stone.** At the bottom, in the middle. Its chest holds the last logbook and the conch.
-- **Conch.** Sound it in a boat, or at the wheel of a ship, for a minute of following sea: as fast as a current, but in any direction you steer.
+- **Trenches.** Rifts about 100 blocks deep. Look for a thin column of steam standing on open water, or open a black bottle.
+- **Pressure and darkness.** Far down, breath goes three times as fast. A diver's helmet stops that.
+- **The lanternjaw.** Its light looks like a sunken lamp. When the light goes out, move aside. Lamps do not sway.
+- **Safe places.** Lanternjaws keep away from diving bells and cold lanterns, and two old bells still hang in every trench.
+- **The Tenth Stone.** At the bottom, in the middle, with the last logbook and the conch.
 
-## Storms
+<h3 align="center"><img src="branding/headings/storms.gif" alt="Storms"></h3>
 
-A storm is a place, not weather for the whole world: about 400 blocks across, drifting slowly over the deep ocean for a quarter of an hour. You see it on the horizon and decide whether to go in or around. Outside it the sky stays clear.
+- **A storm is a place.** About 400 blocks across, drifting slowly over the deep ocean. You see it on the horizon and decide. Outside it the sky stays clear.
+- **Wind and great waves.** The wind blows round the middle, so the easy way in is a spiral. Point your bow at the waves, or straight away from them.
+- **The eye.** No wind, no rain. If you wait, a hushwhale comes up beside you, and it may have something for you.
+- **Gentle on your world.** Lightning is only for show and sets nothing on fire. Lighthouses hold storms off, yours too. One game rule turns storms off.
 
-- **Finding one.** Look for a dark cloud with rain hanging under it, or lightning at night. A storm glass clouds over as one comes near, and points to it when you hold it. The harbormaster will tell you of one close by.
-- **The wind.** Blows round the middle and a little inward. It carries a boat that goes with it and slows one that goes against it, so the easy way in is a spiral.
-- **Great waves.** Only in the thick of it, over deep water. Point your bow at them, or straight away from them, and you ride up and over. Take one broadside and it turns the boat over: no damage, but you have to swim back to your boat. A ship stays upright, and only loses her sail.
-- **Lightning.** For the look and sound of it. It never strikes near you.
-- **The eye.** No wind, no rain, no current. If you wait, a hushwhale comes up beside you.
-- **Storm pearl.** Touch the resting hushwhale and it gives you one, once per storm. Use it and the storm lets you be for two minutes, you and everyone within 16 blocks. Harbormasters pay ten emeralds for one.
-- **Shelter.** Lighthouses hold storms and waves off, about 70 to 100 blocks around. One you built yourself does too.
-- **Turning them off.** `/gamerule farshores:storms false`
+<p align="center"><img src="branding/divider.gif" alt=""></p>
 
-## Recipes
+<h2 align="center" id="versions"><img src="branding/headings/versions.gif" alt="Versions"></h2>
 
-| | |
-|---|---|
-| Diving bell | string on top, then copper, copper, copper, then copper, torch, copper |
-| Heart of the Sea Compass | Heart of the Sea in the middle, prismarine shards above and to both sides, compass below |
-| Diver's helmet | copper, copper, copper, then copper, sea glass, copper, then copper, nothing, copper |
-| Sea glass (8) | eight glass around a prismarine shard |
-| Cold lantern (4) | cold lure in the middle, copper above, below and to both sides |
-| Storm glass | glass bottle in the middle, dried kelp to both sides, copper above and below |
-| Keel | string, nothing, string, then iron ingot, log, iron ingot, then log, log, log |
-| Bosun's pipe | copper in the middle, copper left of it and below it, iron nuggets right of it and top right |
-| Lighthouse lamp | sea lantern in the middle, sea glass to both sides, three copper above and three below |
-| Crates (4), for decoration | planks in a ring with nothing in the middle, sticks in the corners |
-| Driftwood planks, stairs, slabs | as for any other wood |
+| Minecraft | | Fabric | NeoForge | Forge | Java |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| **26.x** (now 26.4.1) | **LTS** | ✅ | ✅ | ✅ | 25 |
+| **1.21.1** | **LTS** | ✅ | ✅ | ✅ | 21 |
+| **1.20.1** | **LTS** | ✅ | ✅ use the Forge file | ✅ | 17 |
 
-## Commands for looking around
+**LTS** means long-term support: these are the versions that are kept up to date. Every release of Far Shores comes out for all of them, with the same content.
 
-`/locate structure farshores:castaway_cay`, `farshores:lantern_isle`, `farshores:choir_stones`, `farshores:trench` or `farshores:harbor`
+<h2 align="center" id="install"><img src="branding/headings/install.gif" alt="Getting started"></h2>
 
-`/farshores storm` raises a storm ahead of you, `/farshores storm where` tells you where the nearest is, `/farshores storm clear` ends those around you.
+1. Install [Fabric](https://fabricmc.net/use/installer/), [NeoForge](https://neoforged.net/) or [Forge](https://files.minecraftforge.net/) for your version of Minecraft.
+2. Put the matching file in your `mods` folder. The names say which is which: `far-shores-<loader>-<minecraft>-<version>.jar`.
+3. **On Fabric only**, also add [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
-## Building it
+In multiplayer, the mod goes on the server and on every client.
 
-`gradle build` with Java 25 and Gradle 9.9 puts the jar in `build/libs`. `gradle runGameTest` and `gradle runClientGameTest` run the tests. Textures and data files are generated by the two scripts in `tools`.
+| | Fabric Loader | NeoForge | Forge |
+|:--|:--|:--|:--|
+| 26.4.1 | 0.20.1 or newer | 26.4.1 | 68 or newer |
+| 1.21.1 | 0.20.1 or newer | 21.1 | 52.1 or newer |
+| 1.20.1 | 0.20.1 or newer | 47.1 | 47.4 or newer |
+
+<h2 align="center" id="voyage"><img src="branding/headings/voyage.gif" alt="Your first voyage"></h2>
+
+1. Take a boat out to open ocean and look for **pale streaks**. That is a current. Let it carry you.
+2. After a minute or so a **bottle** drifts past. Open it and follow the chart to your first island.
+3. Read the **logbook** there. It gives you the way to a cache on the sea floor. Look for its light, and bring a diving bell.
+4. If you have not found a **harbor** yet, your second bottle leads to one. Ask the harbormaster for a crate.
+5. Lay a **keel** and build your ship.
+6. About half the caches hold a **black bottle**. It leads to a trench. Bring a helmet.
+
+<h2 align="center" id="recipes"><img src="branding/headings/recipes.gif" alt="Recipes"></h2>
+
+<details>
+<summary><b>Show the recipes</b></summary>
+
+| To make | Top row | Middle row | Bottom row |
+|:--|:--|:--|:--|
+| Diving bell | –, string, – | copper, copper, copper | copper, torch, copper |
+| Heart of the Sea Compass | –, prismarine shard, – | prismarine shard, Heart of the Sea, prismarine shard | –, compass, – |
+| Diver's helmet | copper, copper, copper | copper, sea glass, copper | copper, –, copper |
+| Sea glass (8) | glass, glass, glass | glass, prismarine shard, glass | glass, glass, glass |
+| Cold lantern (4) | –, copper, – | copper, cold lure, copper | –, copper, – |
+| Storm glass | –, copper, – | dried kelp, glass bottle, dried kelp | –, copper, – |
+| Keel | string, –, string | iron ingot, log, iron ingot | log, log, log |
+| Bosun's pipe | –, –, iron nugget | copper, copper, iron nugget | –, copper, – |
+| Lighthouse lamp | copper, copper, copper | sea glass, sea lantern, sea glass | copper, copper, copper |
+| Crates (4), for decoration | stick, planks, stick | planks, –, planks | stick, planks, stick |
+
+Copper means copper ingots. Driftwood makes planks, stairs and slabs like any other wood.
+
+</details>
+
+<h2 align="center" id="commands"><img src="branding/headings/commands.gif" alt="Commands"></h2>
+
+These need cheats, or operator rights on a server.
+
+| Command | What it does |
+|:--|:--|
+| `/locate structure farshores:harbor` | Finds the nearest harbor. Also `castaway_cay`, `lantern_isle`, `choir_stones` and `trench` |
+| `/farshores storm` | Raises a storm ahead of you |
+| `/farshores storm where` | Says where the storms near you are |
+| `/farshores storm clear` | Ends those around you |
+| `/gamerule farshores:storms false` | No more storms |
+
+<h2 align="center" id="questions"><img src="branding/headings/questions.gif" alt="Questions"></h2>
+
+**Does it work in a world I already have?**
+Yes. Islands, trenches and harbors appear in ocean nobody has visited yet. Currents, bottles and storms work in all of it, explored or not.
+
+**Does it change the world much?**
+It adds its own structures and nothing else: no new biomes, no new dimensions.
+
+**Do I need it on both sides?**
+Yes, on the server and on every client.
+
+**Which file do I take for NeoForge 1.20.1?**
+The Forge one. At that version NeoForge still runs Forge mods.
+
+**A wave turned my boat over. Did I lose anything?**
+No. Swim back and climb in. Ships stay upright and only take in their sail.
+
+**May I put it in a modpack?**
+Yes.
+
+<h2 align="center" id="building"><img src="branding/headings/building.gif" alt="Building"></h2>
+
+You need Java 25 to run Gradle, and Java 21 and 17 for the older versions of the game.
+
+```bash
+./gradlew release
+```
+
+This builds every version for every loader and puts the jars in `build/release`. To build only some of them:
+
+```bash
+./gradlew release -Ptargets=1.21.1-fabric,26.x
+```
+
+If Gradle cannot find one of Forge's own files, try again some hours later: now and then their server says for a while that a file is missing.
+
+| Folder | |
+|:--|:--|
+| `shared` | What is the same in every version: textures, language and part of the code |
+| `26.x`, `1.21.1`, `1.20.1` | One per Minecraft line. `common` is the mod, and `fabric`, `neoforge` and `forge` are a thin layer each |
+| `tools` | Scripts that draw the textures and the pictures on this page, write the data files, and publish releases |
+| `branding`, `curseforge` | The pictures, and the texts for the CurseForge page |
+
+Releases are made by hand: **Actions → Publish to CurseForge → Run workflow**. It needs the secret `CURSEFORGE_TOKEN` and the variable `CURSEFORGE_PROJECT_ID`, and starts as a dry run unless you say otherwise.
+
+<p align="center"><img src="branding/divider.gif" alt=""></p>
+
+Found something wrong, or have an idea? [Open an issue](https://github.com/ISenseHostility/Far-Shores/issues/new/choose). Pull requests are welcome.
+
+Far Shores is made by **ISenseHostility** and free under the [MIT license](LICENSE). What changed in each version is in the [changelog](CHANGELOG.md). Not an official Minecraft product, and not approved by or associated with Mojang or Microsoft.

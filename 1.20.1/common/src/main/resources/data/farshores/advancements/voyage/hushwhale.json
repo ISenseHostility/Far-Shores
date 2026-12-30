@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:storm_pearl"
+    },
+    "title": {
+      "translate": "advancements.farshores.hushwhale.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.hushwhale.description"
+    }
+  },
+  "parent": "farshores:voyage/eye"
+}

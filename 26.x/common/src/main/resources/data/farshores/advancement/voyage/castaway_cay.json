@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "farshores:driftwood"
+    },
+    "title": {
+      "translate": "advancements.farshores.castaway_cay.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.castaway_cay.description"
+    }
+  },
+  "parent": "farshores:voyage/root"
+}

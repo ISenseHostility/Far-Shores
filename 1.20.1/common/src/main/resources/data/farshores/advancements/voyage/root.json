@@ -1,0 +1,19 @@
+{
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "item": "farshores:message_in_a_bottle"
+    },
+    "title": {
+      "translate": "advancements.farshores.root.title"
+    },
+    "description": {
+      "translate": "advancements.farshores.root.description"
+    },
+    "background": "farshores:textures/block/driftwood_planks.png"
+  }
+}

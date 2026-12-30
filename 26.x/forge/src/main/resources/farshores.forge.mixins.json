@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"minVersion": "0.8.5",
+	"package": "io.farshores.forge.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ParticleResourcesAccess"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "farshores:sea_glass"
+    },
+    "L": {
+      "item": "minecraft:sea_lantern"
+    }
+  },
+  "pattern": [
+    "CCC",
+    "GLG",
+    "CCC"
+  ],
+  "result": {
+    "item": "farshores:lighthouse_lamp"
+  }
+}
