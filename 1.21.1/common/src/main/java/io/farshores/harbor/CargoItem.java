@@ -78,9 +78,10 @@ public class CargoItem extends Item {
 		String goods = "cargo.farshores." + kind.name().toLowerCase(Locale.ROOT) + ".";
 		crate.set(DataComponents.CUSTOM_NAME, Component.translatable(goods + random.nextInt(GOODS)).withStyle(style -> style.withItalic(false)));
 		List<Component> label = new ArrayList<>();
+		// Numbers go in as text. As numbers they come back from a saved world as something not quite equal, and so would the crate.
 		label.add(line("cargo.farshores.label.to", to.name(level).copy().withStyle(ChatFormatting.AQUA)));
-		label.add(line("cargo.farshores.label.where", (int) distance, Logbook.bearing(from.dock(), to.dock()), from.name(level)));
-		label.add(line("cargo.farshores.label.pays", pay));
+		label.add(line("cargo.farshores.label.where", String.valueOf((int) distance), Logbook.bearing(from.dock(), to.dock()), from.name(level)));
+		label.add(line("cargo.farshores.label.pays", String.valueOf(pay)));
 		if (kind == Kind.FRESH) {
 			label.add(line("cargo.farshores.label.fresh", clock(freshFor)));
 		} else if (kind == Kind.SEALED) {

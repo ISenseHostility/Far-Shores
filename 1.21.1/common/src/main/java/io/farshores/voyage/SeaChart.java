@@ -52,7 +52,7 @@ public final class SeaChart {
 		for (Harbors.Harbor harbor : harbors) {
 			MapItemSavedData.addTargetDecoration(chart, harbor.dock(), "+" + side.size(), ModContent.HARBOR_MARK);
 			side.add(
-				Component.translatable("item.farshores.harbor_chart.entry", harbor.name(level), (int) harbor.distance(from), Logbook.bearing(from, harbor.dock()))
+				Component.translatable("item.farshores.harbor_chart.entry", harbor.name(level), String.valueOf((int) harbor.distance(from)), Logbook.bearing(from, harbor.dock()))
 					.withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY))
 			);
 		}
