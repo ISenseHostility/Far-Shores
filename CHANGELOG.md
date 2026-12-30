@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- **The ship has a new look**, closer to Minecraft's own: fewer and larger surfaces with hard edges, thick timbers, painted pixel planks, sails that fold in facets, and a dark outline around every part.
+- Her wheel is smaller and lower, so you see more of the sea from the helm.
+
 ## 0.6.0
 
 **Far Shores now runs on every LTS version, on every loader.**

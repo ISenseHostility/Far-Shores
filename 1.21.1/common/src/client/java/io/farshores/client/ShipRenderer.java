@@ -32,22 +32,7 @@ public final class ShipRenderer extends EntityRenderer<Ship> {
 	static final class State {
 		int lightCoords;
 		ShipPose pose;
-		float planked;
-		float mast;
-		float wool;
-		int hullTone;
-		int sparTone;
-		int sailTone;
-		int pennantTone;
-		boolean hold;
-		boolean lamp;
-		float hoisted;
-		float swing;
-		float wheel;
-		float belly;
-		float luff;
-		float time;
-		Vec3 wind = Vec3.ZERO;
+		final ShipModel.Look look = new ShipModel.Look();
 		@Nullable String name;
 	}
 
@@ -72,31 +57,31 @@ public final class ShipRenderer extends EntityRenderer<Ship> {
 		state.lightCoords = light;
 		ShipPose pose = ship.pose(partialTicks);
 		state.pose = pose;
-		state.planked = ship.planked();
-		state.mast = ship.masted();
-		state.wool = ship.canvassed();
-		state.hullTone = FastColor.ARGB32.opaque(ship.hullTone());
-		state.sparTone = FastColor.ARGB32.opaque(ship.sparTone());
+		state.look.planked = ship.planked();
+		state.look.mast = ship.masted();
+		state.look.wool = ship.canvassed();
+		state.look.hullTone = FastColor.ARGB32.opaque(ship.hullTone());
+		state.look.sparTone = FastColor.ARGB32.opaque(ship.sparTone());
 		int dye = FastColor.ARGB32.opaque(ship.sailColor().getTextureDiffuseColor());
 		// Dyed canvas, not paint.
-		state.sailTone = FastColor.ARGB32.lerp(0.18F, dye, 0xFFF4EAD2);
-		state.pennantTone = switch (ship.sailColor()) {
+		state.look.sailTone = FastColor.ARGB32.lerp(0.18F, dye, 0xFFF4EAD2);
+		state.look.pennantTone = switch (ship.sailColor()) {
 			case WHITE, LIGHT_GRAY -> 0xFFB7443A;
 			default -> dye;
 		};
-		state.hold = ship.hasHold();
-		state.lamp = ship.hasLamp();
-		state.hoisted = Mth.lerp(partialTicks, ship.hoistedBefore, ship.hoisted);
-		state.swing = Mth.lerp(partialTicks, ship.swingBefore, ship.swing);
-		state.wheel = Mth.lerp(partialTicks, ship.wheelBefore, ship.wheel);
-		state.time = ship.tickCount + partialTicks;
+		state.look.hold = ship.hasHold();
+		state.look.lamp = ship.hasLamp();
+		state.look.hoisted = Mth.lerp(partialTicks, ship.hoistedBefore, ship.hoisted);
+		state.look.swing = Mth.lerp(partialTicks, ship.swingBefore, ship.swing);
+		state.look.wheel = Mth.lerp(partialTicks, ship.wheelBefore, ship.wheel);
+		state.look.time = ship.tickCount + partialTicks;
 		Vec3 wind = Breeze.at(ship.level(), pose.x, pose.z);
 		Vec3 aboard = new ShipPose(0, 0, 0, pose.yaw, 0, 0).unturn(wind);
-		state.wind = aboard.normalize();
+		state.look.wind = aboard.normalize();
 		// How far abaft her bow the wind comes from decides whether the sail fills or shakes.
-		float fills = (float) Math.clamp((state.wind.z + 0.95) / 0.6, 0, 1);
-		state.belly = (0.25F + 0.75F * fills) * (float) Math.min(1.3, wind.length()) * (0.94F + 0.06F * Mth.sin(state.time * 0.07F));
-		state.luff = 1 - fills;
+		float fills = (float) Math.clamp((state.look.wind.z + 0.95) / 0.6, 0, 1);
+		state.look.belly = (0.25F + 0.75F * fills) * (float) Math.min(1.3, wind.length()) * (0.94F + 0.06F * Mth.sin(state.look.time * 0.07F));
+		state.look.luff = 1 - fills;
 		state.name = ship.isDecked() && ship.hasCustomName() ? ship.getCustomName().getString() : null;
 		return state;
 	}
@@ -104,9 +89,10 @@ public final class ShipRenderer extends EntityRenderer<Ship> {
 	@Override
 	public void render(Ship ship, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		State state = look(ship, partialTicks, light);
+		state.look.seenFrom(Math.sqrt(this.entityRenderDispatcher.distanceToSqr(ship)));
 		poseStack.pushPose();
 		poseStack.mulPose(state.pose.matrix());
-		new ShipMesh(poseStack.last(), buffers.getBuffer(SHEET), state).draw();
+		new ShipModel(state.look, new ShipMesh(poseStack.last(), buffers.getBuffer(SHEET), light, state.look.lamp)).draw();
 		if (state.name != null) {
 			this.name(state, poseStack, buffers);
 		}
@@ -122,8 +108,8 @@ public final class ShipRenderer extends EntityRenderer<Ship> {
 		poseStack.translate(0, (Hull.DECK + Hull.rail(Hull.STERN)) / 2 - 0.02, Hull.STERN - 0.012);
 		poseStack.mulPose(Axis.YP.rotationDegrees(180));
 		poseStack.scale(scale, -scale, scale);
-		boolean dark = FastColor.ARGB32.red(state.hullTone) * 3 + FastColor.ARGB32.green(state.hullTone) * 6 + FastColor.ARGB32.blue(state.hullTone) > 1500;
-		int light = state.lamp ? ShipMesh.lit(state.lightCoords, new Vec3(0, 1.3, Hull.STERN)) : state.lightCoords;
+		boolean dark = FastColor.ARGB32.red(state.look.hullTone) * 3 + FastColor.ARGB32.green(state.look.hullTone) * 6 + FastColor.ARGB32.blue(state.look.hullTone) > 1500;
+		int light = state.look.lamp ? ShipMesh.lit(state.lightCoords, new Vec3(0, 1.3, Hull.STERN)) : state.lightCoords;
 		this.font.drawInBatch(state.name, -width / 2F, -4, dark ? 0xFF2B2018 : 0xFFF0E2BC, false, poseStack.last().pose(), buffers, Font.DisplayMode.POLYGON_OFFSET, 0, light);
 		poseStack.popPose();
 	}

@@ -806,110 +806,253 @@ def hushwhale_lights():
 
 
 # ---- The ship. Grey where it is tinted by the wood or the wool she is built of; 16 pixels to a block.
-def grey(v, warm=0):
-    v = max(0, min(255, int(v)))
-    return (v, max(0, v - warm), max(0, v - warm * 2), 255)
+# Painted in seven flat tones, from ink to glint. Shadows lean to purple and lights to yellow.
+TIMBER = [(54, 40, 52), (118, 96, 104), (162, 142, 140), (200, 184, 172), (228, 216, 198), (247, 239, 218), (255, 253, 232)]
+CLOTH = [(74, 62, 78), (142, 126, 138), (190, 176, 178), (221, 210, 204), (240, 232, 222), (251, 246, 236), (255, 253, 246)]
 
 
-def planking(img, x0, y0, w, h, board, seed, base=222, along=True, joint=(34, 60)):
-    """Boards laid along x (or along y), each its own shade, with seams between and butt joints here and there."""
-    r = random.Random(seed)
-    long, short = (w, h) if along else (h, w)
-    for b in range(0, short, board):
-        tone = base + r.choice([-13, -7, 0, 0, 6, 11])
-        nxt = r.randint(6, joint[1])
-        start = 0
-        while start < long:
-            end = min(long, start + nxt)
-            t = tone + r.choice([-5, 0, 4])
-            streaks = {r.randint(0, board - 1): r.choice([-7, -5, 5]) for _ in range(2)}
-            for a in range(start, end):
-                for k in range(board):
-                    if b + k >= short:
-                        continue
-                    v = t + streaks.get(k, 0) * (1 if (a * 7 + b * 13) % 11 < 7 else 0) + (3 if (a * 31 + k * 17 + b * 5) % 9 == 0 else 0)
-                    if k == board - 1:
-                        v -= 38
-                    if a == end - 1 and end < long:
-                        v -= 34
-                    if a in (start + 1, end - 3) and k == (board - 1) // 2 and end - start > 8:
-                        v -= 46
-                    x, y = (x0 + a, y0 + b + k) if along else (x0 + b + k, y0 + a)
-                    img.putpixel((x, y), grey(v, 2))
-            start = end
-            nxt = r.randint(*joint)
+class Painting:
+    """Tones from 0 to 6, laid on roughly and only then turned into flat colours, so that edges between them break up into clumps."""
+
+    def __init__(self, w, h, tone, seed):
+        self.w, self.h, self.r = w, h, random.Random(seed)
+        self.at = [[float(tone)] * w for _ in range(h)]
+        self.ink = {}
+
+    def add(self, x, y, by):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.at[y][x] += by
+
+    def line(self, x, y, tone):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.ink[x, y] = tone
+
+    def rough(self, by, wide=3, high=1):
+        """Brush marks: clumps a few pixels long."""
+        for y in range(0, self.h, high):
+            x = -self.r.randint(0, wide)
+            while x < self.w:
+                n = self.r.randint(1, wide * 2)
+                d = self.r.choice([-1, -.5, 0, 0, .5, 1]) * by
+                for a in range(n):
+                    for b in range(high):
+                        self.add(x + a, y + b, d)
+                x += n
+
+    def glow(self, cx, cy, rx, ry, by):
+        for y in range(self.h):
+            for x in range(self.w):
+                d = math.hypot((x - cx) / rx, (y - cy) / ry)
+                if d < 1:
+                    self.at[y][x] += by * (1 - d)
+
+    def onto(self, img, x0, y0, tones=TIMBER):
+        for y in range(self.h):
+            for x in range(self.w):
+                t = self.ink.get((x, y), self.at[y][x])
+                img.putpixel((x0 + x, y0 + y), tones[max(0, min(6, int(math.floor(t + .5))))] + (255,))
+
+
+def boards(p, high, joint, nails=True, creases=(), top=0, seam=0):
+    """Broad boards along x: light along the upper edge, dark along the lower one, ink in the seam."""
+    for b in range(top, p.h, high):
+        x, lift = -p.r.randint(0, joint[0]), 0
+        while x < p.w:
+            n = p.r.randint(*joint)
+            lift = p.r.choice([t for t in (-.55, -.2, .15, .5) if t != lift])
+            for a in range(x, x + n):
+                for k in range(high):
+                    p.add(a, b + k, lift + (1.05 if k == 0 else -.75 if k == high - 2 else 0))
+                p.line(a, b + high - 1, seam)
+            if n > 6:
+                for k in range(high - 1):
+                    p.line(x + n - 1, b + k, 1)
+                    p.add(x + n, b + k, .7)
+                if nails:
+                    k = high // 2 - 1
+                    for a in (x + 2, x + n - 4):
+                        p.line(a, b + k, 1)
+                        p.add(a, b + k + 1, .9)
+                # A knot or a scratch
+                a, k = x + p.r.randint(5, max(6, n - 6)), p.r.randint(1, high - 3)
+                if p.r.random() < .45:
+                    for d in range(p.r.randint(3, 7)):
+                        p.add(a + d, b + k, -1.3)
+                        p.add(a + d + 1, b + k + 1, .6)
+            x += n
+    for c in creases:
+        for y in range(p.h):
+            p.line(c, y, 1 if (y + c) % 7 else 0)
+            p.add(c - 1, y, -.6)
+            p.add(c + 1, y, 1)
 
 
 def ship_sheet():
     img = new(256, 256)
-    r = random.Random(77)
-    planking(img, 0, 0, 176, 28, 5, 1)
-    planking(img, 0, 28, 176, 20, 5, 2, 206)
-    planking(img, 0, 48, 176, 6, 6, 3, 226, joint=(60, 90))
-    planking(img, 0, 54, 176, 54, 3, 4, 220, joint=(26, 52))
-    # Square timbers
-    for x in range(176, 186):
-        for y in range(0, 111):
-            img.putpixel((x, y), grey(222 + ((x * 5 + y // 9) % 3 - 1) * 7 - (24 if (y + x * 11) % 37 == 0 else 0), 2))
-    # Spars: round, so lit down the middle
-    for x in range(224, 230):
-        for y in range(80, 192):
-            v = 214 + ((x * 7 + y // 13) % 3 - 1) * 8 - (30 if y % 28 == 0 else 0) - (18 if (y + x * 5) % 41 == 0 else 0)
-            img.putpixel((x, y), grey(v, 2))
-    for y in range(80, 192):
-        for x in range(250, 252):
-            img.putpixel((x, y), grey(230 if (y + x) % 3 else 176))
-    # Canvas: cloths sewn side by side, a hem, reef points
+    creases = (28, 102, 144)
+    # Down her side: bulwark, side, bottom
+    for y, tone, seed, high in ((0, 4.3, 1, 8), (16, 4.1, 2, 8), (32, 3.7, 3, 8)):
+        p = Painting(176, 16, tone, seed)
+        p.rough(.55, 4)
+        p.glow(66, 5, 50, 18, 1.5)
+        p.glow(160, 4, 30, 18, 1.3)
+        p.glow(6, 14, 26, 18, -1.4)
+        p.glow(110, 13, 32, 15, -1.3)
+        boards(p, high, (30, 54), creases=creases)
+        if y == 32:
+            for x in range(176):
+                for k in range(p.r.choice([1, 2, 2, 3])):
+                    p.add(x, k, -1.2)
+        p.onto(img, 0, y)
+    # Trim: one thick timber
+    p = Painting(176, 8, 3.9, 4)
+    p.rough(.6, 5)
+    for x in range(176):
+        p.add(x, 0, 1.5)
+        p.add(x, 1, .5)
+        p.add(x, 6, -.7)
+        p.line(x, 7, 1)
+    x = 9
+    while x < 176:
+        p.line(x, 3, 1)
+        p.add(x, 4, 1)
+        for d in range(p.r.randint(3, 8)):
+            p.add(x + 5 + d, 4 + d // 5, -1.2)
+        x += p.r.randint(17, 27)
+    p.onto(img, 0, 48)
+    # Spars: lit down the middle, darker at both edges, with rope bound round them
+    p = Painting(176, 8, 3.8, 5)
+    p.rough(.6, 6)
+    for x in range(176):
+        for y, by in enumerate((-.8, .5, 1.2, .8, .1, -.4, -1.1, -1.6)):
+            p.add(x, y, by)
+        if x % 44 in (30, 31, 32):
+            for y in range(8):
+                p.line(x, y, (5, 4, 2)[x % 44 - 30] if y < 5 else 1)
+        if x % 44 in (29, 33):
+            for y in range(8):
+                p.line(x, y, 0)
+    p.onto(img, 0, 56)
+    # Deck
+    p = Painting(176, 56, 4.2, 6)
+    p.rough(.45, 5)
+    for cx, cy, rx, ry, by in ((66, 28, 70, 30, .9), (150, 28, 30, 18, .6), (96, 28, 11, 11, -1.4), (28, 28, 9, 11, -1.1), (66, 1, 100, 9, -1.2), (66, 55, 100, 9, -1.2)):
+        p.glow(cx, cy, rx, ry, by)
+    boards(p, 7, (26, 46), top=0, seam=1)
+    p.onto(img, 0, 64)
+    # Her stern, wider at the top; the name goes on the upper boards
+    p = Painting(48, 41, 4, 7)
+    p.rough(.45, 4)
+    p.glow(24, 8, 26, 14, .9)
+    for top, high in ((0, 15), (15, 13), (28, 13)):
+        for x in range(48):
+            p.add(x, top, 1.2)
+            p.line(x, top + high - 1, 0)
+            if top:
+                p.line(x, top + high // 2, 1)
+                p.add(x, top + high // 2 + 1, .9)
+            if top == 28:
+                for k in range(high):
+                    p.add(x, top + k, -.6)
+    p.onto(img, 198, 96)
+    # Canvas: cloths sewn side by side, patches where the ropes pull, folds running out from them
     for x0, kind in ((0, 0), (96, 1)):
-        for x in range(88):
-            for y in range(88):
-                v = 246 - ((x * 3 + y * 5) % 7 == 0) * 4 - ((x + y * 2) % 13 == 0) * 4
-                if kind == 0:
-                    if x % 15 == 14:
-                        v -= 22
-                    if x % 15 == 13:
-                        v += 5
-                    if y in (57, 58) and x % 3:
-                        v -= 13
-                else:
-                    if y % 15 == 14:
-                        v -= 22
-                if x < 2 or x > 85 or y < 2 or y > 85:
-                    v -= 16
-                img.putpixel((x0 + x, 112 + y), grey(v, 1))
+        p = Painting(90, 90, 4.6, 20 + kind)
+        p.rough(.4, 5, 2)
+        p.glow(40, 40, 44, 48, 1.3)
+        p.glow(88, 90, 66, 40, -1.6)
+        p.glow(0, 60, 20, 66, -1.8)
+        for c in (30, 60):
+            for a in range(90):
+                x, y = (c, a) if kind == 0 else (a, c)
+                p.line(x, y, 2 if a % 5 else 3)
+                p.add(x + (kind == 0), y + (kind == 1), 1)
+                p.add(x - (kind == 0), y - (kind == 1), -.7)
+        corners = ((0, 89, 1, -1), (89, 89, -1, -1), (89, 0, -1, 1), (0, 0, 1, 1)) if kind == 0 else ((0, 89, 1, -1), (89, 89, -1, -1), (44, 0, 1, 1))
+        for cx, cy, sx, sy in corners:
+            for slope, long in ((.35, 34), (.9, 26), (2.1, 30)):
+                for a in range(8, long):
+                    n = math.hypot(1, slope)
+                    x, y = int(cx + sx * a / n), int(cy + sy * a * slope / n)
+                    p.add(x, y, -1.3 if a < long * .7 else -.7)
+                    p.add(x, y + 1, .5)
+            for a in range(13):
+                for b in range(13 - a):
+                    p.add(cx + sx * a, cy + sy * b, -.7)
+                p.line(cx + sx * a, cy + sy * (12 - a), 1)
         if kind == 0:
-            for x in range(5, 86, 10):
-                for d in range(5):
-                    img.putpixel((x0 + x, 112 + 58 + d), (176, 158, 122, 255))
-    # The wheel
-    c = 11.5
-    for x in range(24):
-        for y in range(24):
-            dx, dy = x - c, y - c
-            d = math.hypot(dx, dy)
-            on = [abs(dx) < 1, abs(dy) < 1, abs(dx - dy) < 1.42 and d > 0, abs(dx + dy) < 1.42]
-            if d < 2.6:
-                img.putpixel((200 + x, 48 + y), grey(160 if d < 1.2 else 214, 3))
-            elif 6.6 <= d <= 9.1:
-                img.putpixel((200 + x, 48 + y), grey(236 if d < 7.9 else 200, 3))
-            elif d < 11.8 and any(on):
-                img.putpixel((200 + x, 48 + y), grey(214 if d < 9 else 244, 3))
-    # Lantern
-    for x in range(6):
-        for y in range(7):
-            edge = x in (0, 5) or y in (0, 6)
-            img.putpixel((232 + x, 48 + y), rgb('3a3733') if edge else rgb(['ffd97a', 'fff2b8', 'ffc451'][(x + y) % 3]))
-        for y in range(6):
-            img.putpixel((240 + x, 48 + y), rgb('4a4640') if 1 <= x <= 4 and 1 <= y <= 4 else rgb('3a3733'))
-    for x in range(20):
-        for y in range(6):
-            img.putpixel((232 + x, 64 + y), grey(236 if (x + y) % 5 else 220))
+            for x in range(4, 90, 9):
+                for d in range(6):
+                    p.line(x, 62 + d, 0 if d in (0, 5) else 1)
+            for x in range(90):
+                p.add(x, 61, -1.1)
+                p.add(x, 62, .6)
+            # Somebody has mended it
+            for x in range(66, 78):
+                for y in range(20, 31):
+                    p.add(x, y, -.9)
+                    if x in (66, 77) or y in (20, 30):
+                        p.line(x, y, 1 if (x + y) % 2 else 3)
+        for a in range(90):
+            for x, y in ((a, 0), (a, 89), (0, a), (89, a)):
+                p.line(x, y, 1)
+        p.onto(img, x0, 128, CLOTH)
+    # The same canvas, gathered and tied
+    p = Painting(176, 12, 4.2, 30)
+    p.rough(.7, 4)
+    for x in range(176):
+        for y in range(12):
+            p.add(x, y, (.9 if y < 3 else -.9 if y > 8 else 0) - (1.2 if (x + y * 3) % 17 < 3 else 0))
+            if x % 18 in (8, 9, 10):
+                p.line(x, y, 0 if x % 18 != 9 else 2)
+    p.onto(img, 0, 224, CLOTH)
+    p = Painting(176, 2, 4, 31)
+    for x in range(176):
+        p.add(x, 0, .8 if x % 4 < 2 else -1)
+        p.add(x, 1, -1.4 if x % 4 < 2 else -.4)
+    p.onto(img, 0, 236)
     # Hatch covers: a grating over a hold, boards over none
-    for x in range(22):
-        for y in range(20):
-            bar = x % 4 in (0, 1) or y % 4 in (0, 1)
-            img.putpixel((200 + x, 144 + y), grey(226 - (x * 5 + y * 3) % 9, 2) if bar else (44, 34, 26, 255))
-    planking(img, 200, 168, 22, 20, 5, 9, 214, along=False, joint=(40, 50))
+    p = Painting(20, 18, 4.3, 32)
+    p.rough(.4, 3)
+    for x in range(20):
+        for y in range(18):
+            if x % 5 in (2, 3, 4) and y % 5 in (2, 3, 4) and x > 1 and y > 1:
+                p.line(x, y, 0)
+            elif y % 5 == 0 or x % 5 == 0:
+                p.add(x, y, 1)
+    p.onto(img, 180, 0)
+    p = Painting(20, 18, 4, 33)
+    p.rough(.5, 4)
+    boards(p, 6, (40, 50))
+    p.onto(img, 180, 24)
+    # Lantern
+    glass = ['oooooo', 'oyywyo', 'oywwyo', 'oywwao', 'oayyao', 'oooooo']
+    for y, row in enumerate(glass):
+        for x, c in enumerate(row):
+            img.putpixel((208 + x, y), rgb({'o': '2a241f', 'y': 'ffd768', 'w': 'fff6c8', 'a': 'f0a13c'}[c]))
+    # Plain white, for the outline
+    for x in range(4):
+        for y in range(4):
+            img.putpixel((216 + x, y), (255, 255, 255, 255))
+    # Pennant
+    p = Painting(30, 9, 4.6, 34)
+    p.rough(.5, 4)
+    for x in range(30):
+        p.add(x, 1, .8)
+        p.add(x, 7, -1.4)
+        p.line(x, 0, 1)
+        p.line(x, 8, 1)
+        if x > 27:
+            for y in range(9):
+                p.line(x, y, 1)
+    p.onto(img, 208, 12, CLOTH)
+    # Cut ends of timbers
+    p = Painting(8, 8, 4.4, 35)
+    for x in range(8):
+        for y in range(8):
+            if max(abs(x - 3.5), abs(y - 3.5)) in (1.5, 3.5):
+                p.add(x, y, -1.6)
+    p.onto(img, 208, 24)
     return img
 
 

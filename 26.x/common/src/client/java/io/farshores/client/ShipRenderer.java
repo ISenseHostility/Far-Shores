@@ -32,22 +32,7 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 
 	static final class State extends EntityRenderState {
 		ShipPose pose;
-		float planked;
-		float mast;
-		float wool;
-		int hullTone;
-		int sparTone;
-		int sailTone;
-		int pennantTone;
-		boolean hold;
-		boolean lamp;
-		float hoisted;
-		float swing;
-		float wheel;
-		float belly;
-		float luff;
-		float time;
-		Vec3 wind = Vec3.ZERO;
+		final ShipModel.Look look = new ShipModel.Look();
 		@Nullable String name;
 	}
 
@@ -69,31 +54,32 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 		state.x = pose.x;
 		state.y = pose.y;
 		state.z = pose.z;
-		state.planked = ship.planked();
-		state.mast = ship.masted();
-		state.wool = ship.canvassed();
-		state.hullTone = ARGB.opaque(ship.hullTone());
-		state.sparTone = ARGB.opaque(ship.sparTone());
+		state.look.seenFrom(Math.sqrt(state.distanceToCameraSq));
+		state.look.planked = ship.planked();
+		state.look.mast = ship.masted();
+		state.look.wool = ship.canvassed();
+		state.look.hullTone = ARGB.opaque(ship.hullTone());
+		state.look.sparTone = ARGB.opaque(ship.sparTone());
 		int dye = ARGB.opaque(CommonColors.TEXTURE_TINT_COLORS.pick(ship.sailColor()));
 		// Dyed canvas, not paint.
-		state.sailTone = ARGB.srgbLerp(0.18F, dye, 0xFFF4EAD2);
-		state.pennantTone = switch (ship.sailColor()) {
+		state.look.sailTone = ARGB.srgbLerp(0.18F, dye, 0xFFF4EAD2);
+		state.look.pennantTone = switch (ship.sailColor()) {
 			case WHITE, LIGHT_GRAY -> 0xFFB7443A;
 			default -> dye;
 		};
-		state.hold = ship.hasHold();
-		state.lamp = ship.hasLamp();
-		state.hoisted = Mth.lerp(partialTicks, ship.hoistedBefore, ship.hoisted);
-		state.swing = Mth.lerp(partialTicks, ship.swingBefore, ship.swing);
-		state.wheel = Mth.lerp(partialTicks, ship.wheelBefore, ship.wheel);
-		state.time = ship.tickCount + partialTicks;
+		state.look.hold = ship.hasHold();
+		state.look.lamp = ship.hasLamp();
+		state.look.hoisted = Mth.lerp(partialTicks, ship.hoistedBefore, ship.hoisted);
+		state.look.swing = Mth.lerp(partialTicks, ship.swingBefore, ship.swing);
+		state.look.wheel = Mth.lerp(partialTicks, ship.wheelBefore, ship.wheel);
+		state.look.time = ship.tickCount + partialTicks;
 		Vec3 wind = Breeze.at(ship.level(), pose.x, pose.z);
 		Vec3 aboard = new ShipPose(0, 0, 0, pose.yaw, 0, 0).unturn(wind);
-		state.wind = aboard.normalize();
+		state.look.wind = aboard.normalize();
 		// How far abaft her bow the wind comes from decides whether the sail fills or shakes.
-		float fills = (float) Math.clamp((state.wind.z + 0.95) / 0.6, 0, 1);
-		state.belly = (0.25F + 0.75F * fills) * (float) Math.min(1.3, wind.length()) * (0.94F + 0.06F * Mth.sin(state.time * 0.07F));
-		state.luff = 1 - fills;
+		float fills = (float) Math.clamp((state.look.wind.z + 0.95) / 0.6, 0, 1);
+		state.look.belly = (0.25F + 0.75F * fills) * (float) Math.min(1.3, wind.length()) * (0.94F + 0.06F * Mth.sin(state.look.time * 0.07F));
+		state.look.luff = 1 - fills;
 		state.name = ship.isDecked() && ship.hasCustomName() ? ship.getCustomName().getString() : null;
 	}
 
@@ -101,7 +87,7 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		poseStack.pushPose();
 		poseStack.mulPose(state.pose.matrix());
-		collector.submitCustomGeometry(poseStack, SHEET, (pose, buffer) -> new ShipMesh(pose, buffer, state).draw());
+		collector.submitCustomGeometry(poseStack, SHEET, (pose, buffer) -> new ShipModel(state.look, new ShipMesh(pose, buffer, state.lightCoords, state.look.lamp)).draw());
 		if (state.name != null) {
 			this.name(state, poseStack, collector);
 		}
@@ -117,9 +103,9 @@ public final class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State>
 		poseStack.translate(0, (Hull.DECK + Hull.rail(Hull.STERN)) / 2 - 0.02, Hull.STERN - 0.012);
 		poseStack.rotateDegrees(Axis.YP, 180);
 		poseStack.scale(scale, -scale, scale);
-		boolean dark = ARGB.red(state.hullTone) * 3 + ARGB.green(state.hullTone) * 6 + ARGB.blue(state.hullTone) > 1500;
+		boolean dark = ARGB.red(state.look.hullTone) * 3 + ARGB.green(state.look.hullTone) * 6 + ARGB.blue(state.look.hullTone) > 1500;
 		collector.submitText(
-			poseStack, -width / 2F, -4, net.minecraft.network.chat.Component.literal(state.name).getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, state.lamp ? ShipMesh.lit(state.lightCoords, new Vec3(0, 1.3, Hull.STERN)) : state.lightCoords, dark ? 0xFF2B2018 : 0xFFF0E2BC, 0, 0
+			poseStack, -width / 2F, -4, net.minecraft.network.chat.Component.literal(state.name).getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, state.look.lamp ? ShipMesh.lit(state.lightCoords, new Vec3(0, 1.3, Hull.STERN)) : state.lightCoords, dark ? 0xFF2B2018 : 0xFFF0E2BC, 0, 0
 		);
 		poseStack.popPose();
 	}

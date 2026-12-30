@@ -8,7 +8,7 @@ Follow a current, open a bottle, light a lamp in the deep, and sail home in a sh
 
 [![Build](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5fd0b0?labelColor=1b1b3a)](LICENSE)
-[![Version 0.6.0](https://img.shields.io/badge/version-0.6.0-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
+[![Version 0.6.1](https://img.shields.io/badge/version-0.6.1-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
 ![Client and server](https://img.shields.io/badge/needed_on-client_%26_server-7c5a8c?labelColor=1b1b3a)
 
 ![Minecraft 26.x LTS](https://img.shields.io/badge/Minecraft-26.x_LTS-3f9a86?labelColor=1b1b3a)

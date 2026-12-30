@@ -10,13 +10,15 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Hull {
 	/** Half her width at the rail, from stern to stem. */
-	public static final double[] STATIONS = {-5.2, -4.2, -2.6, 0, 2.0, 3.6, 4.7, 5.4};
-	private static final double[] BEAM = {1.25, 1.5, 1.75, 1.85, 1.7, 1.2, 0.62, 0.05};
+	public static final double[] STATIONS = {-5.2, -3.45, 1.2, 3.8, 5.4};
+	private static final double[] BEAM = {1.35, 1.75, 1.85, 1.25, 0.12};
+	/** How high her rail stands above the deck there. */
+	private static final double[] BULWARK = {0.92, 0.72, 0.72, 0.86, 1.14};
 	public static final double STERN = STATIONS[0];
 	public static final double STEM = STATIONS[STATIONS.length - 1];
 	public static final double DECK = 0.9;
 	public static final double DRAUGHT = 0.65;
-	public static final double RAIL = 0.18;
+	public static final double RAIL = 0.25;
 	public static final double HATCH_WIDTH = 0.7;
 	public static final double HATCH_AFT = -1.7;
 	public static final double HATCH_FORE = -0.4;
@@ -36,22 +38,20 @@ public final class Hull {
 
 	/** Half her width there, or less than nothing past either end. */
 	public static double beam(double z) {
-		if (z < STERN || z > STEM) {
-			return -1;
-		}
+		return z < STERN || z > STEM ? -1 : between(BEAM, z);
+	}
 
+	private static double between(double[] values, double z) {
 		int i = 1;
 		while (z > STATIONS[i]) {
 			i++;
 		}
-		return Mth.lerp((z - STATIONS[i - 1]) / (STATIONS[i] - STATIONS[i - 1]), BEAM[i - 1], BEAM[i]);
+		return Mth.lerp((z - STATIONS[i - 1]) / (STATIONS[i] - STATIONS[i - 1]), values[i - 1], values[i]);
 	}
 
 	/** The top of the rail, which sweeps up to the bow and a little to the stern. */
 	public static double rail(double z) {
-		double fore = Math.max(0, (z - 0.5) / 4.9);
-		double aft = Math.max(0, (-1.5 - z) / 3.7);
-		return DECK + 0.72 + 0.4 * fore * fore + 0.18 * aft * aft;
+		return DECK + between(BULWARK, Math.max(STERN, Math.min(STEM, z)));
 	}
 
 	private static boolean onHatch(double x, double z) {
@@ -96,7 +96,7 @@ public final class Hull {
 			double room = beam(z) - inside;
 			x = Math.max(-room, Math.min(room, x));
 		}
-		Vec3 kept = clear(new Vec3(x, at.y, z), 0, MAST, 0.17 + radius);
+		Vec3 kept = clear(new Vec3(x, at.y, z), 0, MAST, 0.2 + radius);
 		return at.y < DECK + 1.5 ? clear(kept, 0, WHEEL, 0.2 + radius) : kept;
 	}
 
