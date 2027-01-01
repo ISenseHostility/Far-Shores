@@ -28,5 +28,11 @@
       "neoforge-26.4.1": 10763672,
       "fabric-26.4.1": 10763673
     }
+  },
+  "0.6.3": {
+    "status": "publishing",
+    "commit": "b96c7e4",
+    "runs": [],
+    "files": {}
   }
 }
