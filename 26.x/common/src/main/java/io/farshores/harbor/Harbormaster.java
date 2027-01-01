@@ -190,7 +190,7 @@ public class Harbormaster extends AbstractVillager {
 		long now = this.level().getGameTime();
 		for (int slot = 0; slot < hold.getContainerSize(); slot++) {
 			ItemStack stack = hold.getItem(slot);
-			Cargo cargo = stack.get(ModContent.CARGO_LABEL);
+			Cargo cargo = Cargo.of(stack);
 			if (cargo == null || cargo.destination() != here.chunk().pack() || !(stack.getItem() instanceof CargoItem crate)) {
 				continue;
 			}

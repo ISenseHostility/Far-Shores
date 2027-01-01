@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -76,7 +77,8 @@ public class KeelItem extends Item {
 	private void launch(ServerLevel level, Player player, ItemStack stack, Vec3 at, float heading) {
 		Ship ship = new Ship(ModContent.SHIP, level);
 		if (this.bottled) {
-			ship.launch(stack.getOrDefault(ModContent.SHIP_PLANS, ShipPlans.PLAIN));
+			ShipPlans plans = ShipPlans.of(stack);
+			ship.launch(plans == null ? ShipPlans.PLAIN : plans);
 		}
 		ship.setAfloat(at.x, at.y, at.z, heading, player);
 		level.addFreshEntity(ship);
@@ -93,8 +95,15 @@ public class KeelItem extends Item {
 	}
 
 	@Override
+	public void inventoryTick(ItemStack stack, Level level, Entity owner, int slot, boolean selected) {
+		if (this.bottled && !level.isClientSide()) {
+			ShipPlans.carried(stack);
+		}
+	}
+
+	@Override
 	public Component getName(ItemStack stack) {
-		ShipPlans plans = stack.get(ModContent.SHIP_PLANS);
+		ShipPlans plans = ShipPlans.of(stack);
 		return this.bottled && plans != null && plans.name().isPresent() ? Component.translatable("item.farshores.ship_in_a_bottle.named", plans.name().get()) : super.getName(stack);
 	}
 }

@@ -212,6 +212,7 @@ final class ShipTest {
 		this.smallThings();
 		this.carried();
 		this.alone();
+		this.comesBack();
 		this.packed();
 		this.wayHome();
 		this.goals("bottled_ship");
@@ -708,6 +709,28 @@ final class ShipTest {
 		this.test.click();
 		this.context.waitTicks(6);
 		check(this.mine() != null, "a click from the water climbs aboard: " + this.mine());
+	}
+
+	/** Someone whose game is still loading when they come back misses it the first time they are put on deck. */
+	private void comesBack() {
+		Vec3 place = new Vec3(0.9, Hull.DECK, 3);
+		this.goAboard(place);
+		this.context.waitTicks(3);
+		this.game.getServer().runOnServer(server -> Deck.left(player(server.overworld())));
+		Vec3 away = this.ship(ship -> ship.position()).add(20, 1, 0);
+		for (int time = 0; time < 2; time++) {
+			this.test.command(at("tp @p %.2f %.2f %.2f", away.x, away.y, away.z));
+			for (int i = 0; i < 60 && this.onServer(level -> Seat.of(player(level)) == null); i++) {
+				this.context.waitTick();
+			}
+		}
+		this.context.waitTicks(10);
+		Vec3 at = this.mine();
+		check(at != null && at.distanceTo(place) < 0.1 && this.gap() < 0.1, "coming back to her, you are where you were, also if it takes two tries: " + at);
+		this.context.waitTicks(25);
+		this.test.command(at("tp @p %.2f %.2f %.2f", away.x, away.y, away.z));
+		this.context.waitTicks(50);
+		check(this.onServer(level -> Seat.of(player(level)) == null), "and after that you may leave her again");
 	}
 
 	private void packed() {

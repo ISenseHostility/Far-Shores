@@ -4,6 +4,7 @@
     python3 test/playtest.py --accept-eula                          everything
     python3 test/playtest.py --accept-eula --line 26.x --loader fabric --test parts --part ship
 """
+import nbt
 import argparse, concurrent.futures, fcntl, hashlib, itertools, json, os, re, shutil, signal, subprocess, sys, threading, time, uuid
 from pathlib import Path
 
@@ -15,7 +16,7 @@ JAVA = {'26.x': 25, '1.21.1': 21, '1.20.1': 17}
 # What the game can play by itself (VoyageTest.java), and how many checks each part has at least. Fewer means that some were never reached.
 PARTS = {'sea': 14, 'sail': 27, 'deep': 19, 'cargo': 26, 'storm': 53, 'ship': 44}
 # The same on every loader, so these are only played on Fabric.
-FABRIC_PARTS = {'jaw': 8, 'rough': 11, 'calm': 3, 'crew': 31}
+FABRIC_PARTS = {'jaw': 8, 'rough': 11, 'calm': 3, 'crew': 33}
 # Pictures, for looking at. Not part of a full run.
 PICTURES = {'hull': 0, 'harbor': 0, 'gale': 0, 'trench': 0, 'views': 0}
 CREW = {'skipper': 7, 'mate': 12}
@@ -24,7 +25,7 @@ CREW = {'skipper': 7, 'mate': 12}
 OLD_NEOFORGE = '1.20.1-47.1.106'
 FABRIC_INSTALLER = '2.0.1'
 # Said by the game and the loaders about any mod like this one, in any world.
-HARMLESS = re.compile(r'No data fixer registered|Reference map .* could not be read|\[(voyage|currents|stage)\]|\{re:|TRANSFORMER/|mixin\[APP:|pl:mixin')
+HARMLESS = re.compile(r'Reference map .* could not be read|\[(voyage|currents|stage)\]|\{re:|TRANSFORMER/|mixin\[APP:|pl:mixin')
 
 failures, notes = [], []
 lock = threading.Lock()
@@ -603,6 +604,162 @@ class Client:
         stop(self.process)
 
 
+# ---- Worlds that move to a newer version of the game
+
+# How each version writes the same things down. Mary is a ship in a bottle, and the sword is worn and has a name.
+OLD_MARY = """{ShipPlans:{planks:"minecraft:birch_planks",logs:"minecraft:oak_log",sail:"red",hold:0b,lamp:1b,name:'{"text":"Mary"}'}}"""
+MARY = '{planks:"minecraft:birch_planks",logs:"minecraft:oak_log",sail:"red",hold:0b,lamp:1b,name:{text:"Mary"}}'
+WRITTEN = {
+    '1.20.1': {
+        'bottle': f'farshores:ship_in_a_bottle{OLD_MARY}',
+        'crate': 'farshores:fresh_cargo{Cargo:{origin:5L,destination:9L,dock:[I;100,64,200],pay:7,fresh_for:5000,since:12L}}',
+        'compass': 'farshores:heart_compass{Island:{X:300,Y:64,Z:400}}',
+        'hold': """{Slot:0b,id:"minecraft:cobblestone",Count:64b},{Slot:1b,id:"minecraft:diamond_sword",Count:1b,tag:{Damage:7,display:{Name:'{"text":"Pike"}'}}},"""
+                f'{{Slot:2b,id:"farshores:ship_in_a_bottle",Count:1b,tag:{OLD_MARY}}}',
+    },
+    '1.21.1': {
+        'bottle': f'farshores:ship_in_a_bottle[farshores:ship_plans={MARY}]',
+        'crate': 'farshores:fresh_cargo[farshores:cargo={origin:5L,destination:9L,dock:[I;100,64,200],pay:7,fresh_for:5000,since:12L}]',
+        'compass': 'farshores:heart_compass[lodestone_tracker={target:{pos:[I;300,64,400],dimension:"minecraft:overworld"},tracked:0b}]',
+        'hold': """{Slot:0b,id:"minecraft:cobblestone",count:64},{Slot:1b,id:"minecraft:diamond_sword",count:1,components:{"minecraft:damage":7,"minecraft:custom_name":'{"text":"Pike"}'}},"""
+                f'{{Slot:2b,id:"farshores:ship_in_a_bottle",count:1,components:{{"farshores:ship_plans":{MARY}}}}}',
+    },
+}
+MOVES = [('1.20.1', '1.21.1'), ('1.20.1', '26.x'), ('1.21.1', '26.x'), ('1.20.1', '1.21.1', '26.x')]
+# What a player has found, in numbers that are easy to recognize.
+VOYAGE = {'visited': [11, 12, 13], 'charted': [14], 'bottles': 15, 'deliveries': 16, 'harbor': 1}
+
+
+def leave(server, line, world):
+    """Makes a world in an older version, with everything in it that the mod writes down somewhere."""
+    written, sailor = WRITTEN[line], offline('Sailor').int
+    owner = ','.join(str(((sailor >> shift & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000) for shift in (96, 64, 32, 0))
+    for command, answer in (
+        ('forceload add 0 0 15 15', r'orce load|already'),
+        ('setblock 8 200 8 minecraft:chest', r'Changed'),
+        *((f'item replace block 8 200 8 container.{i} with {written[what]}', r'Replaced') for i, what in enumerate(('bottle', 'crate', 'compass'))),
+        ('fill 0 148 0 15 149 15 minecraft:smooth_sandstone', r'filled'),
+        ('fill 1 149 1 14 149 14 minecraft:water', r'filled'),
+        (f'summon farshores:ship 8 150 8 {{Tags:["kept"],Planks:48,Logs:6,Wool:16,SailColor:"blue",Hold:1b,Lamp:1b,Owner:[I;{owner}],CustomName:\'{{"text":"Nell"}}\',Items:[{written["hold"]}]}}', r'Summoned'),
+        (f'summon minecraft:chest_minecart 4 210 4 {{NoGravity:1b,Tags:["cart"],Passengers:[{{id:"farshores:harbormaster",NoAI:1b,Tags:["rider"]}}],Items:[{written["hold"]}]}}', r'Summoned'),
+        ('gamerule farshores:storms false', r'ame ?rule'),
+        ('farshores storm', r'storm'),
+    ):
+        answered = server.ask(command, answer + r'|nknown|xpected|Unable|nvalid|Could not|No blocks')
+        if not re.search(answer, answered):
+            raise RuntimeError(f'{command[:60]}: {answered}')
+    time.sleep(3)
+    if not server.end():
+        raise RuntimeError('the old server did not stop by itself')
+    # What a player found, as the mod itself would have saved it, and a player who stopped playing at the helm.
+    home = server.home / world
+    version = {'1.20.1': 3465, '1.21.1': 3955}[line]
+    longs = lambda found: [nbt.long(one) for one in found]
+    nbt.write(home / 'data' / 'farshores_voyages.dat', {'DataVersion': version, 'data': {'data': {str(offline(name)): {
+        **VOYAGE, 'visited': longs(VOYAGE['visited']), 'charted': longs(VOYAGE['charted']), 'harbor': nbt.byte(1)} for name in ('Sailor', 'Tester')}}})
+    size = {'Count': nbt.byte(64)} if line == '1.20.1' else {'count': 64}
+    stones = lambda slot: {'Slot': nbt.byte(slot), 'id': 'minecraft:cobblestone', **size}
+    place = [nbt.double(8.5), nbt.double(150), nbt.double(8.5)]
+    nbt.write(home / 'playerdata' / f'{offline("Tester")}.dat', {
+        'DataVersion': version, 'Pos': place, 'Dimension': 'minecraft:overworld', 'playerGameType': 0, 'Inventory': [stones(3)],
+        'RootVehicle': {'Attach': nbt.Ints([1, 2, 3, 4]), 'Entity': {
+            'id': 'farshores:ship', 'UUID': nbt.Ints([1, 2, 3, 4]), 'Pos': [nbt.double(8.5), nbt.double(300), nbt.double(8.5)], 'NoGravity': nbt.byte(1),
+            'Planks': 48, 'Logs': 6, 'Wool': 16, 'Hold': nbt.byte(1), 'Tags': ['hers'], 'Items': [stones(0)]}}})
+
+
+def arrived(server, world, expect):
+    """Looks whether it all came along."""
+    def holds(what, *parts):
+        found = server.data(what)
+        for part in parts:
+            expect(re.search(part, found), f'{what} should have {part}: {found[:900]}')
+
+    time.sleep(5)
+    sword = (r'"minecraft:damage": 7', r'"minecraft:custom_name": .{0,12}Pike')
+    hold = (r'count: 64', *sword)
+    holds('entity @e[tag=kept,limit=1] Items', *hold)
+    holds('entity @e[tag=cart,limit=1] Items', *hold)
+    holds('entity @e[tag=rider,limit=1] UUID', r'I;')
+    holds('entity @e[tag=kept,limit=1]', r'Planks: 48', r'Logs: 6', r'Wool: 16', r'SailColor: "blue"', r'Hold: 1b')
+    named = server.ask('execute as @e[tag=kept,limit=1] run me aye', r'aye')
+    expect(named.startswith('* Nell aye'), f'the ship should still be called Nell: {named}')
+    ruled = server.ask('gamerule farshores:storms', r'ame ?rule')
+    expect(ruled.endswith('false'), f'there should still be no storms: {ruled}')
+    server.ask('farshores storm where', r'storm')
+
+
+def test_moves(loader, jars):
+    bad, left, server = [], {}, None
+
+    def expect(truth, what):
+        if not truth:
+            bad.append(what)
+        return truth
+
+    def open_world(line, world, from_world=None):
+        server = Server(line, loader, 'moves')
+        shutil.rmtree(server.home / world, ignore_errors=True)
+        if from_world:
+            shutil.copytree(from_world, server.home / world)
+        if not server.start(jar(jars, line, server.built_for), world, ['Tester']):
+            raise RuntimeError(f'the server of {line} did not start: {server.log.relative_to(ROOT)}')
+        return server
+
+    try:
+        for line in WRITTEN:
+            server = open_world(line, line)
+            leave(server, line, line)
+            left[(line,)] = server.home / line
+        for path in MOVES:
+            way, line = ' to '.join(path), path[-1]
+            first = len(bad)
+            server = open_world(line, '-'.join(path), left[path[:-1]])
+            arrived(server, '-'.join(path), expect)
+            # One real player for each version, in the world that came the furthest.
+            if path in (MOVES[0], MOVES[3]):
+                client = Client(server, jar(jars, line, server.built_for))
+                with Screen() as screen:
+                    client.start(screen)
+                    if expect(client.joined(), 'the game should join the server'):
+                        for what in ('entity Tester Inventory', 'entity @e[tag=hers,limit=1] Items'):
+                            found = server.data(what)
+                            expect('count: 64' in found, f'{what} should have a whole stack: {found[:300]}')
+                        for i in range(3):
+                            server.ask(f'item replace entity Tester hotbar.{i} from block 8 200 8 container.{i}', r'Replaced')
+                        time.sleep(3)
+                        found = server.data('entity Tester Inventory')
+                        for part in (r'"farshores:ship_plans": \{.*Mary', r'"farshores:cargo": \{.*pay: 7', r'"minecraft:lodestone_tracker": \{.*300, 64, 400'):
+                            expect(re.search(part, found), f'what they carry should have {part}: {found[:900]}')
+                        expect('custom_data' not in found, f'nothing should be left in the old place: {found[:900]}')
+                        expect(client.process.poll() is None, 'the game should keep running')
+                    client.end()
+                bad.extend(complaints(client.log))
+            expect(server.end(), 'the server should stop by itself')
+            # The NeoForge of 1.20.1 gave the files of every mod a name that newer ones do not know.
+            bad.extend(entry for entry in complaints(server.log) if 'Missing data pack mod:' not in entry)
+            home = server.home / '-'.join(path)
+            left[path] = home
+            def saved(name):
+                kept = home / f'dimensions/minecraft/overworld/data/farshores/{name}.dat' if line == '26.x' else home / f'data/farshores_{name}.dat'
+                found = nbt.read(kept)['data'] if kept.exists() else {}
+                return found if line == '26.x' else found.get('data', {})
+
+            expect(len(saved('storms').get('called', [])) == 1, f'the storm that was called up should still blow: {saved("storms")}')
+            found = saved('voyages').get(str(offline('Sailor')), {})
+            expect({key: sorted(found.get(key, [])) if isinstance(value, list) else found.get(key) for key, value in VOYAGE.items()} == VOYAGE, f'what a player found should be kept: {found}')
+            expect(found.get('ship', {}).get('name') == 'Nell', f'the pipe should still know the ship: {found}')
+            bad[first:] = [f'{way}: {entry}' for entry in bad[first:]]
+    except RuntimeError as trouble:
+        bad.append(str(trouble))
+    finally:
+        if server and server.process and server.process.poll() is None:
+            stop(server.process)
+    if bad:
+        failed(f'{loader} moving to a newer version:' + ''.join(f'\n    {entry}' for entry in bad), server.log if server else None)
+    else:
+        say(f'passed  {loader} moving to a newer version: {len(MOVES)} ways')
+
+
 # ---- Two players on one ship
 
 def play_crew(line, game, new_jars):
@@ -638,16 +795,16 @@ def main():
     parser.add_argument('--build', action='store_true', help='build the jars first, also when only a part is tested')
     parser.add_argument('--line', action='append', choices=list(LINES), help='only this version')
     parser.add_argument('--loader', action='append', choices=['fabric', 'neoforge', 'forge'], help='only this loader')
-    parser.add_argument('--test', action='append', choices=['parts', 'jars', 'crew'], help='only this kind of test')
+    parser.add_argument('--test', action='append', choices=['parts', 'jars', 'moves', 'crew'], help='only this kind of test')
     parser.add_argument('--part', action='append', choices=[*PARTS, *FABRIC_PARTS, *PICTURES], help='only this part, on every loader. Also for the ones that take pictures')
     parser.add_argument('--jobs', type=int, default=3, help='how many games may play at once (3)')
     given = parser.parse_args()
-    tests = given.test or (['parts'] if given.part else ['parts', 'jars', 'crew'])
+    tests = given.test or (['parts'] if given.part else ['parts', 'jars', 'moves', 'crew'])
     lines, loaders = given.line or list(LINES), given.loader or ['fabric', 'neoforge', 'forge']
     whole = not (given.line or given.loader or given.test or given.part)
-    if ('jars' in tests or 'crew' in tests) and not given.accept_eula:
+    if {'jars', 'moves', 'crew'} & set(tests) and not given.accept_eula:
         sys.exit('The servers only start with --accept-eula. It means that you agree to https://aka.ms/MinecraftEULA')
-    for tool in ['Xvfb'] + (['portablemc', 'curl', 'import', 'xdotool'] if 'jars' in tests else []):
+    for tool in ['Xvfb'] + (['portablemc', 'curl', 'import', 'xdotool'] if {'jars', 'moves'} & set(tests) else []):
         if not shutil.which(tool):
             sys.exit(f'{tool} is not installed. test/README.md says what this needs.')
 
@@ -674,6 +831,12 @@ def main():
         pairs = [(line, loader) for line in lines for loader in ('fabric', 'neoforge', 'forge') if loader in loaders]
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             for done in [pool.submit(test_jar, line, loader, old, release, pictures) for line, loader in pairs]:
+                done.result()
+    if 'moves' in tests:
+        # Through every version, so --line does not matter here.
+        rest()
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            for done in [pool.submit(test_moves, loader, release) for loader in loaders]:
                 done.result()
     if 'crew' in tests and 'fabric' in loaders:
         for line in lines:

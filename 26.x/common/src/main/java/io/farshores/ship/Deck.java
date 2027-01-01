@@ -229,6 +229,7 @@ public final class Deck {
 		}
 		seat.at = at;
 		seat.silent = 0;
+		seat.answered = true;
 		player.setPos(ship.pose().toWorld(at));
 	}
 

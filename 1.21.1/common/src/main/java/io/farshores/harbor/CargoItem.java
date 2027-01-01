@@ -106,7 +106,7 @@ public class CargoItem extends Item {
 			return;
 		}
 
-		Cargo cargo = crate.get(ModContent.CARGO_LABEL);
+		Cargo cargo = Cargo.carried(crate);
 		if (cargo == null || !(owner instanceof ServerPlayer player)) {
 			return;
 		}

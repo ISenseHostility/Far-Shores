@@ -3,6 +3,7 @@ package io.farshores.storm;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.farshores.FarShores;
+import io.farshores.platform.OldFile;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,7 +34,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  */
 public class Storms extends SavedData {
 	public static final GameRule<Boolean> RULE = new GameRule<>(
-		GameRuleCategory.UPDATES, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean, Codec.BOOL, on -> on ? 1 : 0, true, FeatureFlagSet.of()
+		GameRuleCategory.UPDATES, GameRuleType.BOOL, BooleanArgument.INSTANCE, GameRuleTypeVisitor::visitBoolean,
+		// Worlds from older versions of the game have it as text.
+		Codec.withAlternative(Codec.BOOL, Codec.STRING, Boolean::parseBoolean), on -> on ? 1 : 0, true, FeatureFlagSet.of()
 	);
 	/** As far as anyone can see one, and as far as storm glass feels one. */
 	public static final double SIGHT = 2000;
@@ -62,6 +65,8 @@ public class Storms extends SavedData {
 	private final Map<Long, Set<UUID>> pearls = new HashMap<>();
 	private final Map<Square, Optional<Storm>> raised = new HashMap<>();
 	private volatile List<Storm> near = List.of();
+	/** Whether an older world has been asked for its own. */
+	private boolean complete;
 
 	private record Square(int x, int z, long stretch) {
 	}
@@ -83,7 +88,20 @@ public class Storms extends SavedData {
 	}
 
 	public static Storms get(ServerLevel level) {
-		return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+		Storms storms = level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+		if (!storms.complete) {
+			storms.complete = true;
+			OldFile.bring(level, "farshores_storms", CODEC, storms::add);
+		}
+		return storms;
+	}
+
+	/** Adds those from before the world came to this version. */
+	private void add(Storms older) {
+		older.called.stream().filter(storm -> !this.called.contains(storm)).forEach(this.called::add);
+		this.ended.addAll(older.ended);
+		older.pearls.forEach((storm, players) -> this.pearls.computeIfAbsent(storm, id -> new HashSet<>()).addAll(players));
+		this.setDirty();
 	}
 
 	/** Those within sight of anyone, as of the last look round. */

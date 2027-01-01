@@ -10,10 +10,10 @@ python3 test/playtest.py --accept-eula
 
 ## What it needs
 
-Linux, Java 25, 21 and 17 in `/usr/lib/jvm`, Python 3.10 or newer, and:
+Linux, Java 25, 21, 17 and 8 in `/usr/lib/jvm` (8 is only for how Forge starts the game from Gradle), Python 3.10 or newer, and:
 
 ```bash
-apt-get install -y openjdk-25-jdk-headless openjdk-21-jdk-headless openjdk-17-jdk-headless mesa-vulkan-drivers xvfb imagemagick xdotool curl
+apt-get install -y openjdk-25-jdk-headless openjdk-21-jdk-headless openjdk-17-jdk-headless openjdk-8-jdk-headless mesa-vulkan-drivers xvfb imagemagick xdotool curl
 pip install portablemc
 ```
 
@@ -23,6 +23,7 @@ pip install portablemc
 |:--|:--|
 | `parts` | The game plays by itself, with the tests built in: it sails, dives, trades, builds a ship and rides out a storm, and checks what happens. On all eight builds |
 | `jars` | The finished jars, on a real server, for all nine pairs of a version and a loader (NeoForge 1.20.1 runs the Forge jar). A world of the last release has to open with everything still in it, and a real game has to join a new one and open the creative inventory |
+| `moves` | Worlds that move to a newer version of the game, on every loader: from 1.20.1 to 1.21.1 and 26.x, and from 1.21.1 to 26.x. What is in the hold, ships in bottles, crates, compasses, what players found, storms and the game rule have to come along, also for a player who stopped playing at the helm |
 | `crew` | Two players on one ship, on a real server, one of them over a slow line. On Fabric, for every version |
 
 The last release is the newest one that `releases.json` calls "published". It is built from its own commit.
@@ -37,7 +38,7 @@ python3 test/playtest.py --line 26.x --loader fabric --part ship --part storm
 python3 test/playtest.py --accept-eula --build --test jars --line 1.21.1
 ```
 
-`--part` always tests the code as it is now. `--test jars` and `--test crew` use the jars in `build/release`, so add `--build` after a change.
+`--part` always tests the code as it is now. `--test jars`, `--test moves` and `--test crew` use the jars in `build/release`, so add `--build` after a change.
 
 ## The parts
 
@@ -63,4 +64,3 @@ Pictures of a part are in `build/playtest/played/<version>-<loader>-<part>/scree
 - Three games at once keep four cores busy, and then a boat can get away from a player. A part that fails is played once more, alone, and only counts as failed if it fails again. A note at the end says which ones that were.
 - A 1.21.1 world can hang while it is saved if land is still being made, also without this mod. If a part passed all of its checks and then hangs there, the run says so in a note and does not count it as failed.
 - `VoyageTest` has two more parts that are not used here: `look`, which stops halfway because of a mistake in the test itself, and `ships`, which needs another mod.
-- "No data fixer registered" is what Minecraft says about the mobs of any Fabric mod.

@@ -1,5 +1,8 @@
 package io.farshores.voyage;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.farshores.platform.OldTag;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -27,9 +30,17 @@ import org.jspecify.annotations.Nullable;
  */
 public class HeartCompassItem extends Item {
 	private static final int REACH = 9;
+	/** As 1.20.1 wrote it. */
+	private static final Codec<LodestoneTracker> OLD_TARGET = RecordCodecBuilder.<BlockPos>create(
+		i -> i.group(Codec.INT.fieldOf("X").forGetter(BlockPos::getX), Codec.INT.fieldOf("Y").forGetter(BlockPos::getY), Codec.INT.fieldOf("Z").forGetter(BlockPos::getZ)).apply(i, BlockPos::new)
+	).xmap(HeartCompassItem::bound, tracker -> tracker.target().map(GlobalPos::pos).orElse(BlockPos.ZERO));
 
 	public HeartCompassItem(Item.Properties properties) {
 		super(properties);
+	}
+
+	private static LodestoneTracker bound(BlockPos target) {
+		return new LodestoneTracker(Optional.of(GlobalPos.of(Level.OVERWORLD, target)), false);
 	}
 
 	@Override
@@ -50,7 +61,7 @@ public class HeartCompassItem extends Item {
 		}
 
 		BlockPos target = island.center(serverLevel);
-		compass.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(Level.OVERWORLD, target)), false));
+		compass.set(DataComponents.LODESTONE_TRACKER, bound(target));
 		player.sendOverlayMessage(Component.translatable("item.farshores.heart_compass.settles", Logbook.bearing(player.blockPosition(), target)));
 		level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.PLAYERS, 1.0F, 1.4F);
 		VoyageGoals.award(serverPlayer, "heart_compass");
@@ -60,7 +71,7 @@ public class HeartCompassItem extends Item {
 	/** Once its holder has been ashore the needle lets go, so it never leads anyone back to an old find. */
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		LodestoneTracker tracker = stack.get(DataComponents.LODESTONE_TRACKER);
+		LodestoneTracker tracker = OldTag.settle(stack, DataComponents.LODESTONE_TRACKER, "Island", OLD_TARGET);
 		if (level.getGameTime() % 20 == 0 && tracker != null && tracker.target().isPresent() && owner instanceof Player player) {
 			long island = ChunkPos.containing(tracker.target().get().pos()).pack();
 			if (Voyages.get(level).of(player.getUUID()).visited().contains(island)) {

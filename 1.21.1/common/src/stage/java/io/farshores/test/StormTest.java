@@ -325,10 +325,10 @@ final class StormTest {
 		if (row) {
 			this.context.getInput().holdKey((Options options) -> options.keyUp);
 		}
-		this.context.waitTicks(50);
+		this.flatSea(50);
 		Vec3 from = this.context.computeOnClient(client -> client.player.position());
 		Vec3 windThere = this.storm.wind(this.time(), from.x, from.z);
-		this.context.waitTicks(40);
+		this.flatSea(40);
 		Vec3 made = this.context.computeOnClient(client -> client.player.position()).subtract(from);
 		if (row) {
 			this.context.getInput().releaseKey((Options options) -> options.keyUp);
@@ -336,6 +336,26 @@ final class StormTest {
 		boolean still = this.aboard();
 		this.leave();
 		return new double[] {made.horizontalDistance() / 2, made.dot(windThere) / 2, still ? 1 : 0};
+	}
+
+	/** Waits without a great wave: the wind does not push a boat that is riding one. */
+	private void flatSea(int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			this.context.waitTick();
+			this.stillWaves();
+		}
+	}
+
+	private void stillWaves() {
+		this.game.getServer().runOnServer(server -> {
+			List<Entity> waves = new java.util.ArrayList<>();
+			server.overworld().getAllEntities().forEach(entity -> {
+				if (entity instanceof GreatWave) {
+					waves.add(entity);
+				}
+			});
+			waves.forEach(Entity::discard);
+		});
 	}
 
 	private void settleInBoat() {
@@ -492,9 +512,8 @@ final class StormTest {
 
 		// Left alone in the band, one should come by itself.
 		Vec3 spot = this.openWater();
-		while (this.waveAbout()) {
-			this.context.waitTicks(10);
-		}
+		// Not waited for: one that has left the part of the sea that is awake never ends.
+		this.stillWaves();
 		this.board(spot, 0);
 		int waited = 0;
 		boolean came = false;

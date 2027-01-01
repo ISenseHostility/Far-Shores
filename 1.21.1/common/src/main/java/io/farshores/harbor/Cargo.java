@@ -2,10 +2,14 @@ package io.farshores.harbor;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.farshores.ModContent;
+import io.farshores.platform.OldTag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What a crate has written on its lid.
@@ -31,6 +35,18 @@ public record Cargo(long origin, long destination, BlockPos dock, int pay, int f
 		ByteBufCodecs.VAR_LONG, Cargo::origin, ByteBufCodecs.VAR_LONG, Cargo::destination, BlockPos.STREAM_CODEC, Cargo::dock,
 		ByteBufCodecs.VAR_INT, Cargo::pay, ByteBufCodecs.VAR_INT, Cargo::freshFor, ByteBufCodecs.VAR_LONG, Cargo::since, Cargo::new
 	);
+
+	private static final String OLD_KEY = "Cargo";
+
+	/** What is written on this crate, if it is one. */
+	public static @Nullable Cargo of(ItemStack crate) {
+		return OldTag.read(crate, ModContent.CARGO_LABEL, OLD_KEY, CODEC);
+	}
+
+	/** The same, for a crate that someone carries: one from an older world gets a new label. */
+	static @Nullable Cargo carried(ItemStack crate) {
+		return OldTag.settle(crate, ModContent.CARGO_LABEL, OLD_KEY, CODEC);
+	}
 
 	public Cargo pickedUp(long now) {
 		// 0 means "not yet", so a crate picked up in the world's very first tick counts from the second.

@@ -14,6 +14,8 @@ public final class Seat {
 	int sinceTold = 1000;
 	/** For a player on the server: how long since they last said where they are. */
 	int silent;
+	/** And whether they have said so at all since they were put here. */
+	boolean answered;
 	/** Has just let go of the wheel, and is about to be put on deck beside it. */
 	boolean relieved;
 	/** On other people's screens: gliding to the place last heard of. */

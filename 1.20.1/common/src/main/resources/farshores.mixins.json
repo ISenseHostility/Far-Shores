@@ -10,7 +10,8 @@
 		"LevelMixin",
 		"LootPoolAccess",
 		"PlayerMixin",
-		"PlayerMovesMixin"
+		"PlayerMovesMixin",
+		"V1460Mixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

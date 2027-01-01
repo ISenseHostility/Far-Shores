@@ -102,7 +102,7 @@ public class CargoItem extends Item {
 
 	@Override
 	public void inventoryTick(ItemStack crate, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
-		Cargo cargo = crate.get(ModContent.CARGO_LABEL);
+		Cargo cargo = Cargo.carried(crate);
 		if (cargo == null || !(owner instanceof ServerPlayer player)) {
 			return;
 		}

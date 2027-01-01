@@ -75,6 +75,8 @@ public class Ship extends Entity implements ContainerEntity {
 	public static final int LOGS = 6;
 	public static final int WOOL = 16;
 	private static final int HOLD = 54;
+	/** One a second, for as long as a slow game may take to load. */
+	private static final int WELCOMES = 30;
 
 	private static final EntityDataAccessor<Integer> DATA_PLANKS = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_LOGS = SynchedEntityData.defineId(Ship.class, EntityDataSerializers.INT);
@@ -104,6 +106,8 @@ public class Ship extends Entity implements ContainerEntity {
 	private @Nullable UUID owner;
 	private NonNullList<ItemStack> hold = NonNullList.withSize(HOLD, ItemStack.EMPTY);
 	private final Map<UUID, Vec3> places = new HashMap<>();
+	/** How often each of those has been put back there, without an answer. */
+	private final Map<UUID, Integer> welcomes = new HashMap<>();
 
 	private float heading;
 	private float headingBound;
@@ -796,16 +800,24 @@ public class Ship extends Entity implements ContainerEntity {
 		this.places.put(player.getUUID(), at);
 	}
 
+	/** Puts those who left the game on board back in their place. Their own game may still be loading and miss it, so not just once. */
 	private void welcomeBack(ServerLevel level) {
 		this.places.entrySet().removeIf(place -> {
-			if (level.getPlayerByUUID(place.getKey()) instanceof ServerPlayer player && player.tickCount > 20) {
-				if (player.isAlive() && !player.isPassenger() && !player.isSpectator() && player.distanceToSqr(this) < 128 * 128 && under(player) == null) {
-					Deck.board(player, this, place.getValue());
-				}
+			if (!(level.getPlayerByUUID(place.getKey()) instanceof ServerPlayer player) || player.tickCount <= 20) {
+				return false;
+			}
+			if (!player.isAlive() || player.isPassenger() || player.isSpectator() || player.distanceToSqr(this) >= 128 * 128) {
 				return true;
 			}
+
+			Seat seat = Seat.of(player);
+			if (seat != null && (seat.ship != this || seat.answered) || this.welcomes.merge(place.getKey(), 1, Integer::sum) > WELCOMES) {
+				return true;
+			}
+			Deck.board(player, this, place.getValue());
 			return false;
 		});
+		this.welcomes.keySet().retainAll(this.places.keySet());
 	}
 
 	/** A great wave has reached her. Bow or stern to it, she goes over the top. */

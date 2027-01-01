@@ -3,6 +3,7 @@ package io.farshores.voyage;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.farshores.FarShores;
+import io.farshores.platform.OldFile;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,6 +27,8 @@ public class Voyages extends SavedData {
 	private static final SavedDataType<Voyages> TYPE = new SavedDataType<>(FarShores.id("voyages"), Voyages::new, CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
 	private final Map<UUID, Log> logs;
+	/** Whether an older world has been asked for its own. */
+	private boolean complete;
 
 	private Voyages() {
 		this(Map.of());
@@ -36,7 +39,27 @@ public class Voyages extends SavedData {
 	}
 
 	public static Voyages get(ServerLevel level) {
-		return level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+		Voyages voyages = level.getServer().overworld().getDataStorage().computeIfAbsent(TYPE);
+		if (!voyages.complete) {
+			voyages.complete = true;
+			OldFile.bring(level, "farshores_voyages", CODEC, voyages::add);
+		}
+		return voyages;
+	}
+
+	/** Adds what was found before the world came to this version. Nothing found since is lost. */
+	private void add(Voyages older) {
+		older.logs.forEach((player, old) -> {
+			Log log = this.of(player);
+			log.visited.addAll(old.visited);
+			log.charted.addAll(old.charted);
+			log.bottles = Math.max(log.bottles, old.bottles);
+			log.deliveries = Math.max(log.deliveries, old.deliveries);
+			log.harbor |= old.harbor;
+			log.boat = log.boat == null ? old.boat : log.boat;
+			log.ship = log.ship == null ? old.ship : log.ship;
+		});
+		this.setDirty();
 	}
 
 	public Log of(UUID player) {
