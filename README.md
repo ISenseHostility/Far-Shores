@@ -8,7 +8,7 @@ Follow a current, open a bottle, light a lamp in the deep, and sail home in a sh
 
 [![Build](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5fd0b0?labelColor=1b1b3a)](LICENSE)
-[![Version 0.6.2](https://img.shields.io/badge/version-0.6.2-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
+[![Version 0.6.3](https://img.shields.io/badge/version-0.6.3-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
 ![Client and server](https://img.shields.io/badge/needed_on-client_%26_server-7c5a8c?labelColor=1b1b3a)
 
 ![Minecraft 26.x LTS](https://img.shields.io/badge/Minecraft-26.x_LTS-3f9a86?labelColor=1b1b3a)
@@ -18,12 +18,8 @@ Follow a current, open a bottle, light a lamp in the deep, and sail home in a sh
 ![NeoForge](https://img.shields.io/badge/loader-NeoForge-d9753b?labelColor=1b1b3a)
 ![Forge](https://img.shields.io/badge/loader-Forge-6f87a8?labelColor=1b1b3a)
 
-<!--
-  Once the project is on CurseForge, put its number in place of PROJECT_ID and its address in place of SLUG,
-  and move these two lines out of this comment:
-[![Downloads](https://img.shields.io/curseforge/dt/PROJECT_ID?label=downloads&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/SLUG)
-[![CurseForge](https://img.shields.io/curseforge/v/PROJECT_ID?label=CurseForge&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/SLUG/files)
--->
+[![Downloads](https://img.shields.io/curseforge/dt/1920997?label=downloads&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/far-shores)
+[![CurseForge](https://img.shields.io/curseforge/v/1920997?label=CurseForge&labelColor=1b1b3a&color=e8a05a)](https://www.curseforge.com/minecraft/mc-mods/far-shores/files)
 
 [What is out there](#features) · [Versions](#versions) · [Install](#install) · [First voyage](#voyage) · [Recipes](#recipes) · [Commands](#commands) · [Questions](#questions) · [Building](#building)
 
@@ -169,6 +165,9 @@ These need cheats, or operator rights on a server.
 
 **Does it work in a world I already have?**
 Yes. Islands, trenches and harbors appear in ocean nobody has visited yet. Currents, bottles and storms work in all of it, explored or not.
+
+**Can I take my world to a newer Minecraft?**
+Yes, from 1.20.1 to 1.21.1 or 26.x, and from 1.21.1 to 26.x. Use Far Shores 0.6.3 or newer there, and make a copy of the world first, as always.
 
 **Does it change the world much?**
 It adds its own structures and nothing else: no new biomes, no new dimensions.

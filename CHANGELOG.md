@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.3
+
+**Worlds can move to a newer Minecraft without losing anything from this mod**, from 1.20.1 to 1.21.1 and 26.x, and from 1.21.1 to 26.x. Use 0.6.3 or newer when you open the world in the newer version. In older releases:
+
+- **A ship's hold lost most of what was in it** in worlds from 1.20.1: every stack came out as a single item, without its name, wear or enchantments. The same happened to anything that carried one of the mod's creatures.
+- A ship in a bottle from 1.20.1 came out as a plain oak ship without a name. Crates forgot where they had to go and what they paid, and the Heart of the Sea Compass let go of its island.
+- On 26.x, everything you had found was forgotten: islands, harbors, deliveries and where your ship is. Storms were forgotten too, and `farshores:storms` went back to on.
+- On 26.x, the name across a ship's stern got quotes or brackets around it.
+
+If you already moved a world to 26.x, what you had found comes back. So do ships in bottles, crates and compasses from 1.20.1, on 1.21.1 and 26.x. What a hold lost is gone, and a ship with a strange name needs a new name tag.
+
+**Also fixed, on every version:** if you left the game on a ship and came back, you could be left behind in the water when your game was slow to load. She keeps your place now until you are in it.
+
 ## 0.6.2
 
 - **Fixed a crash on Forge for 1.21.1 and 1.20.1, and on NeoForge for 1.20.1:** opening the creative inventory closed the game.
