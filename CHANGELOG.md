@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.4
+
+- **On 1.21.1 and 1.20.1, ships no longer vanish behind a pier or a rock** with mods that leave out what is hidden, such as EntityCulling. They took a ship to be no bigger than the middle of her hull, so when that was out of sight, her mast and sail went with it. Great waves and the hushwhale had the same trouble.
+- Every version of Minecraft has now been tried next to popular mods: Sodium, Iris with shaders, Lithium, EntityCulling and Xaero's Minimap, and Embeddium and Oculus on Forge for 1.20.1.
+
 ## 0.6.3
 
 **Worlds can move to a newer Minecraft without losing anything from this mod**, from 1.20.1 to 1.21.1 and 26.x, and from 1.21.1 to 26.x. Use 0.6.3 or newer when you open the world in the newer version. In older releases:

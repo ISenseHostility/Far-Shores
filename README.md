@@ -8,7 +8,7 @@ Follow a current, open a bottle, light a lamp in the deep, and sail home in a sh
 
 [![Build](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Far-Shores/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5fd0b0?labelColor=1b1b3a)](LICENSE)
-[![Version 0.6.3](https://img.shields.io/badge/version-0.6.3-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
+[![Version 0.6.4](https://img.shields.io/badge/version-0.6.4-e8a05a?labelColor=1b1b3a)](CHANGELOG.md)
 ![Client and server](https://img.shields.io/badge/needed_on-client_%26_server-7c5a8c?labelColor=1b1b3a)
 
 ![Minecraft 26.x LTS](https://img.shields.io/badge/Minecraft-26.x_LTS-3f9a86?labelColor=1b1b3a)
@@ -177,6 +177,9 @@ Yes, on the server and on every client.
 
 **Which file do I take for NeoForge 1.20.1?**
 The Forge one. At that version NeoForge still runs Forge mods.
+
+**Does it work with Sodium, shaders and minimaps?**
+Yes. It has been tried with Sodium, Iris, Lithium, EntityCulling and Xaero's Minimap, and with Embeddium and Oculus on Forge for 1.20.1. How dark a storm looks is up to your shaders.
 
 **A wave turned my boat over. Did I lose anything?**
 No. Swim back and climb in. Ships stay upright and only take in their sail.
