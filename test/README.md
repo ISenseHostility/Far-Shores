@@ -38,6 +38,14 @@ python3 test/playtest.py --line 26.x --loader fabric --part ship --part storm
 python3 test/playtest.py --accept-eula --build --test jars --line 1.21.1
 ```
 
+To see how it gets on with other mods, put them in a folder of their own, with what goes into the game of each build in `<folder>/<version>-<loader>`, such as `<folder>/26.x-fabric/mods/sodium.jar`:
+
+```bash
+python3 test/playtest.py --loader fabric --part ship --part wall --beside <folder>
+```
+
+Not every mod runs when the game is started this way. Iris only does on 26.x, and Sodium not on 1.20.1.
+
 `--part` always tests the code as it is now. `--test jars`, `--test moves` and `--test crew` use the jars in `build/release`, so add `--build` after a change.
 
 ## The parts
@@ -53,7 +61,7 @@ They are in `shared/src/stage` and `<version>/common/src/stage`, and never end u
 | `storm` | Storms, wind, great waves, the eye, the hushwhale |
 | `ship` | Building, sailing, walking about on deck, the hold, collisions |
 | `jaw`, `rough`, `calm`, `crew` | The lanternjaw, the ship in great waves, the ship beside a hushwhale, mobs and things on deck. Only on Fabric |
-| `hull`, `harbor`, `gale`, `trench`, `views` | Only pictures, and only when asked for with `--part` |
+| `hull`, `wall`, `harbor`, `gale`, `trench`, `views` | Only pictures, and only when asked for with `--part` |
 
 Pictures of a part are in `build/playtest/played/<version>-<loader>-<part>/screenshots`, and those of the finished jars in `build/playtest/pictures`.
 

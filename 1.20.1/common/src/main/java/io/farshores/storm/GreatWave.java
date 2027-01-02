@@ -292,6 +292,12 @@ public class GreatWave extends Entity {
 		}
 	}
 
+	/** All of the crest, from end to end: mods that leave out what is hidden go by this. */
+	@Override
+	public AABB getBoundingBoxForCulling() {
+		return new AABB(this.position(), this.position()).inflate(REACH + 4, 6, REACH + 4);
+	}
+
 	@Override
 	public boolean shouldRenderAtSqrDistance(double distance) {
 		return distance < 160 * 160;

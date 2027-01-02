@@ -32,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import static io.farshores.test.VoyageTest.at;
 import static io.farshores.test.VoyageTest.check;
@@ -298,6 +299,12 @@ final class ShipTest {
 		this.test.click();
 		this.context.waitTicks(3);
 		check(this.ship(ship -> ship.getName().getString()).equals("Petrel"), "a name tag names her");
+		check(this.shown(ship -> drawn(ship).contains(ship.pose().toWorld(new Vec3(0, 10, Hull.MAST))) && drawn(ship).contains(ship.pose().toWorld(new Vec3(0, 1, Hull.STEM)))), "mods that leave out what is hidden know how tall and how long she is");
+	}
+
+	/** The room she takes up on screen, as she tells it to the game and to other mods. */
+	private static AABB drawn(Ship ship) {
+		return ship.getBoundingBoxForCulling();
 	}
 
 	private void aboard() {
@@ -991,6 +998,27 @@ final class ShipTest {
 		this.test.shot("wheel-face");
 		this.context.getInput().releaseKey(RIGHT);
 		this.context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+	}
+
+	/** Her hull behind a wall, and the rest of her above it. Mods that leave out what is hidden must not leave out all of her. */
+	void behindWall() {
+		this.begin();
+		this.test.command("gamemode spectator @p");
+		this.launch(this.spot(0, 0), 90, plans("oak_planks", "spruce_log", DyeColor.RED, true, "Petrel"));
+		ShipPose pose = this.ship(Ship::pose);
+		this.test.command(at("fill %d 60 %d %d 66 %d stone", (int) pose.x - 14, (int) pose.z - 6, (int) pose.x + 14, (int) pose.z - 6));
+		this.test.view(pose.x, 63.5, pose.z - 15, pose.x, 69, pose.z);
+		this.context.waitTicks(60);
+		this.test.shot("behind-wall");
+		String leftOut = this.context.computeOnClient(client -> {
+			try {
+				Class<?> mod = Class.forName("dev.tr7zw.entityculling.access.Cullable");
+				return mod.getMethod("isCulled").invoke(Ship.about(client.level).getLast()).toString();
+			} catch (ReflectiveOperationException none) {
+				return "no such mod";
+			}
+		});
+		report("left out by another mod: %s", leftOut);
 	}
 
 	private void from(double dx, double y, double dz, double toX, double toY, double toZ) {

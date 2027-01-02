@@ -1179,6 +1179,12 @@ public class Ship extends Entity implements ContainerEntity {
 		return new ItemStack(ModContent.KEEL);
 	}
 
+	/** All that is drawn of her, not just her hull: mods that leave out what is hidden go by this. */
+	@Override
+	public AABB getBoundingBoxForCulling() {
+		return new AABB(this.pose.x - 8, this.pose.y - 2, this.pose.z - 8, this.pose.x + 8, this.pose.y + 11, this.pose.z + 8);
+	}
+
 	@Override
 	public boolean shouldRenderAtSqrDistance(double distance) {
 		double far = 160 * getViewScale();

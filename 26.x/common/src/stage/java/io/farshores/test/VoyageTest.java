@@ -79,6 +79,10 @@ public class VoyageTest implements Stage.Script {
 				new ShipTest(this, context, world).pictures();
 				return;
 			}
+			if (PART.equals("wall")) {
+				new ShipTest(this, context, world).behindWall();
+				return;
+			}
 			if (PART.startsWith("small")) {
 				new ShipTest(this, context, world).fishing();
 				return;

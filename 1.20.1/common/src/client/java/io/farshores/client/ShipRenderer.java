@@ -18,7 +18,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.jspecify.annotations.Nullable;
@@ -136,7 +135,6 @@ public final class ShipRenderer extends EntityRenderer<Ship> {
 
 	@Override
 	public boolean shouldRender(Ship ship, Frustum frustum, double x, double y, double z) {
-		ShipPose pose = ship.pose();
-		return ship.shouldRender(x, y, z) && frustum.isVisible(new AABB(pose.x - 8, pose.y - 2, pose.z - 8, pose.x + 8, pose.y + 11, pose.z + 8));
+		return ship.shouldRender(x, y, z) && frustum.isVisible(ship.getBoundingBoxForCulling());
 	}
 }

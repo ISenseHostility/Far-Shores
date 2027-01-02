@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -261,6 +262,12 @@ public class Hushwhale extends WaterAnimal {
 				Hushwhale.this.yHeadRot = Hushwhale.this.getYRot();
 			}
 		};
+	}
+
+	/** With its fins and its tail: mods that leave out what is hidden go by this. */
+	@Override
+	public AABB getBoundingBoxForCulling() {
+		return this.getBoundingBox().inflate(6, 1, 6);
 	}
 
 	@Override

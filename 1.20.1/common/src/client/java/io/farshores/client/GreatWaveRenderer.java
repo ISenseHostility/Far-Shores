@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** A long ridge of water, drawn from the same shape the boats ride on. */
@@ -105,6 +104,6 @@ final class GreatWaveRenderer extends EntityRenderer<GreatWave> {
 
 	@Override
 	public boolean shouldRender(GreatWave wave, Frustum frustum, double x, double y, double z) {
-		return wave.shouldRender(x, y, z) && frustum.isVisible(new AABB(wave.position(), wave.position()).inflate(GreatWave.REACH + 4, 6, GreatWave.REACH + 4));
+		return wave.shouldRender(x, y, z) && frustum.isVisible(wave.getBoundingBoxForCulling());
 	}
 }

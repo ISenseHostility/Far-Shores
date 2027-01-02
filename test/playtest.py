@@ -14,11 +14,11 @@ LINES = {'26.x': ['fabric', 'neoforge', 'forge'], '1.21.1': ['fabric', 'neoforge
 JAVA = {'26.x': 25, '1.21.1': 21, '1.20.1': 17}
 
 # What the game can play by itself (VoyageTest.java), and how many checks each part has at least. Fewer means that some were never reached.
-PARTS = {'sea': 14, 'sail': 27, 'deep': 19, 'cargo': 26, 'storm': 53, 'ship': 44}
+PARTS = {'sea': 14, 'sail': 27, 'deep': 19, 'cargo': 26, 'storm': 53, 'ship': 45}
 # The same on every loader, so these are only played on Fabric.
 FABRIC_PARTS = {'jaw': 8, 'rough': 11, 'calm': 3, 'crew': 33}
 # Pictures, for looking at. Not part of a full run.
-PICTURES = {'hull': 0, 'harbor': 0, 'gale': 0, 'trench': 0, 'views': 0}
+PICTURES = {'hull': 0, 'wall': 0, 'harbor': 0, 'gale': 0, 'trench': 0, 'views': 0}
 CREW = {'skipper': 7, 'mate': 12}
 
 # The NeoForge that runs the Forge jar.
@@ -28,6 +28,8 @@ FABRIC_INSTALLER = '2.0.1'
 HARMLESS = re.compile(r'Reference map .* could not be read|\[(voyage|currents|stage)\]|\{re:|TRANSFORMER/|mixin\[APP:|pl:mixin')
 
 failures, notes = [], []
+# What to put into the folder of each game: other mods, their settings, shaders.
+beside = None
 lock = threading.Lock()
 
 
@@ -228,6 +230,8 @@ class Started:
         run = OUT / 'played' / f'{self.name}-{part}'
         shutil.rmtree(run, ignore_errors=True)
         settle(run, 12 if part in ('views', 'look') else 7)
+        if beside and (beside / self.name).is_dir():
+            shutil.copytree(beside / self.name, run, dirs_exist_ok=True)
         command = [self.moved(word, part, run) for word in self.command]
         for i, word in enumerate(command):
             # Some of it stands in files of its own.
@@ -798,7 +802,12 @@ def main():
     parser.add_argument('--test', action='append', choices=['parts', 'jars', 'moves', 'crew'], help='only this kind of test')
     parser.add_argument('--part', action='append', choices=[*PARTS, *FABRIC_PARTS, *PICTURES], help='only this part, on every loader. Also for the ones that take pictures')
     parser.add_argument('--jobs', type=int, default=3, help='how many games may play at once (3)')
+    parser.add_argument('--beside', type=Path, help='a folder with one called <version>-<loader> for each build, to copy into the game: other mods in mods, and their settings. Only with --part')
     given = parser.parse_args()
+    global beside
+    beside = given.beside and given.beside.resolve()
+    if beside and not given.part:
+        sys.exit('--beside only works with --part')
     tests = given.test or (['parts'] if given.part else ['parts', 'jars', 'moves', 'crew'])
     lines, loaders = given.line or list(LINES), given.loader or ['fabric', 'neoforge', 'forge']
     whole = not (given.line or given.loader or given.test or given.part)

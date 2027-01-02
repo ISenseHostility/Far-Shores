@@ -34,7 +34,7 @@ final class HushwhaleRenderer extends MobRenderer<Hushwhale, HushwhaleModel> {
 
 	@Override
 	public boolean shouldRender(Hushwhale whale, Frustum frustum, double x, double y, double z) {
-		return whale.shouldRender(x, y, z) && frustum.isVisible(whale.getBoundingBox().inflate(6, 1, 6));
+		return whale.shouldRender(x, y, z) && frustum.isVisible(whale.getBoundingBoxForCulling());
 	}
 
 	/** A scatter of faint lights along its back, so that it can be made out from above, in the dark, going round. */
